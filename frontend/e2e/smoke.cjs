@@ -39,7 +39,7 @@ async function login(page, email) {
   log('client-side validation shown');
   await page.fill('input[placeholder^="Short summary"]', 'Docking station not detecting monitors');
   await page.fill('textarea', 'Since this morning my docking station does not detect either external monitor. Tried re-plugging.');
-  await page.selectOption('select >> nth=1', 'high');
+  await page.click('[data-priority=high]');
   await page.screenshot({ path: `${SHOTS}/03-new-request.png` });
   await page.click('button:has-text("Submit request")');
   await page.waitForSelector('text=created');

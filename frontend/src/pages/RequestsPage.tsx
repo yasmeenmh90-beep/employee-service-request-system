@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, PRIORITIES, STATUSES, type Page, type ServiceRequest } from "../api/types";
 import { useAuth } from "../auth";
-import { Alert, Pagination, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
+import Icon from "../components/Icon";
+import { Alert, CategoryBadge, EmptyState, Pagination, Person, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
 import { formatDateTime, STATUS_LABEL, titleCase } from "../lib/format";
 
 const PAGE_SIZE = 15;
 
 export default function RequestsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState<Page<ServiceRequest> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,13 +57,19 @@ export default function RequestsPage() {
   return (
     <div className="stack">
       <div className="page-head">
-        <h1>Service requests</h1>
-        <Link className="btn btn-primary" to="/requests/new">+ New request</Link>
+        <div>
+          <h1>Service requests</h1>
+          <p className="muted">{data ? `${data.total} request${data.total === 1 ? "" : "s"} match your view` : "Loading your queue…"}</p>
+        </div>
+        <Link className="btn btn-primary" to="/requests/new"><Icon name="plus" size={16} /> New request</Link>
       </div>
 
       <div className="card filters" role="search">
         <form onSubmit={(e) => { e.preventDefault(); update({ q: search.trim() || null }); }} className="filter-search">
-          <input placeholder="Search title, description or SR-000123" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search" />
+          <span className="input-icon">
+            <Icon name="search" size={16} />
+            <input placeholder="Search title, description or SR-000123" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search" />
+          </span>
           <button className="btn">Search</button>
         </form>
         <select aria-label="Status" value={statuses.length === 1 ? statuses[0] : ""} onChange={(e) => update({ status: e.target.value || null })}>
@@ -100,7 +108,7 @@ export default function RequestsPage() {
       {data && (
         <div className="card table-card">
           {data.items.length === 0 ? (
-            <div className="empty">No requests match these filters.</div>
+            <EmptyState icon="search" title="No requests match these filters">Try clearing a filter or searching for something else.</EmptyState>
           ) : (
             <table className="table">
               <thead>
@@ -117,18 +125,18 @@ export default function RequestsPage() {
               </thead>
               <tbody>
                 {data.items.map((r) => (
-                  <tr key={r.id}>
-                    <td className="mono"><Link to={`/requests/${r.id}`}>{r.reference}</Link></td>
-                    <td>
-                      <Link to={`/requests/${r.id}`}>{r.title}</Link>
-                      <div className="muted small">{r.requester.full_name}</div>
+                  <tr key={r.id} className="row-link" onClick={(e) => { if (!(e.target as HTMLElement).closest("a")) navigate(`/requests/${r.id}`); }}>
+                    <td className="mono ref"><Link to={`/requests/${r.id}`}>{r.reference}</Link></td>
+                    <td className="title-cell">
+                      <Link to={`/requests/${r.id}`} className="row-title">{r.title}</Link>
+                      <div className="muted small">by {r.requester.full_name}</div>
                     </td>
-                    <td>{titleCase(r.category)}</td>
+                    <td><CategoryBadge category={r.category} /></td>
                     <td><PriorityBadge priority={r.priority} /></td>
                     <td><StatusBadge status={r.status} /></td>
                     <td><SlaBadge req={r} /></td>
-                    <td>{r.assignee?.full_name ?? <span className="muted">Unassigned</span>}</td>
-                    <td className="small">{formatDateTime(r.created_at)}</td>
+                    <td><Person user={r.assignee} /></td>
+                    <td className="small muted nowrap">{formatDateTime(r.created_at)}</td>
                   </tr>
                 ))}
               </tbody>

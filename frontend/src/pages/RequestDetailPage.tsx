@@ -3,7 +3,8 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, PRIORITIES, type Activity, type Department, type Priority, type ServiceRequestDetail, type Status, type UserSummary } from "../api/types";
 import { useAuth } from "../auth";
-import { Alert, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
+import Icon from "../components/Icon";
+import { Alert, Avatar, CategoryBadge, Person, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
 import { formatDateTime, STATUS_LABEL, TRANSITION_LABEL, titleCase } from "../lib/format";
 
 const NOTE_REQUIRED: Status[] = ["on_hold", "cancelled"];
@@ -132,16 +133,23 @@ export default function RequestDetailPage() {
 
   return (
     <div className="stack">
-      <div className="crumbs"><Link to="/requests">← All requests</Link></div>
-      <div className="page-head">
-        <div>
-          <div className="mono muted">{req.reference}</div>
+      <div className="crumbs">
+        <Link to="/requests"><Icon name="back" size={15} /> All requests</Link>
+        <span className="muted">/</span>
+        <span className="muted">{req.reference}</span>
+      </div>
+      <div className="card detail-head">
+        <div className="detail-title">
+          <div className="mono muted small">{req.reference}</div>
           <h1>{req.title}</h1>
           <div className="row gap">
             <StatusBadge status={req.status} />
             <PriorityBadge priority={req.priority} />
-            <span className="badge">{titleCase(req.category)}</span>
+            <CategoryBadge category={req.category} />
             <SlaBadge req={req} />
+          </div>
+          <div className="muted small">
+            Raised by <strong className="ink">{req.requester.full_name}</strong> · {formatDateTime(req.created_at)}
           </div>
         </div>
         <div className="actions">
@@ -177,21 +185,27 @@ export default function RequestDetailPage() {
         <div className="stack">
           <section className="card">
             <h3>Description</h3>
-            <p className="pre">{req.description}</p>
+            <p className="pre prose">{req.description}</p>
           </section>
 
           <section className="card">
-            <h3>Conversation</h3>
+            <div className="card-head">
+              <h3>Conversation</h3>
+              <span className="muted small">{req.comments.length} message{req.comments.length === 1 ? "" : "s"}</span>
+            </div>
             {req.comments.length === 0 && <p className="muted">No comments yet.</p>}
             <ul className="comments">
               {req.comments.map((c) => (
                 <li key={c.id} className={`comment ${c.is_internal ? "internal" : ""}`}>
-                  <div className="comment-head">
-                    <strong>{c.author.full_name}</strong>
-                    <span className="muted small">{titleCase(c.author.role)} · {formatDateTime(c.created_at)}</span>
-                    {c.is_internal && <span className="badge badge-internal">Internal note</span>}
+                  <Avatar user={c.author} />
+                  <div className="comment-body">
+                    <div className="comment-head">
+                      <strong>{c.author.full_name}</strong>
+                      <span className="muted small">{titleCase(c.author.role)} · {formatDateTime(c.created_at)}</span>
+                      {c.is_internal && <span className="badge badge-internal"><Icon name="lock" size={12} /> Internal note</span>}
+                    </div>
+                    <div className="pre">{c.body}</div>
                   </div>
-                  <div className="pre">{c.body}</div>
                 </li>
               ))}
             </ul>
@@ -215,7 +229,7 @@ export default function RequestDetailPage() {
           <section className="card">
             <h3>Details</h3>
             <dl className="dl">
-              <dt>Requester</dt><dd>{req.requester.full_name}</dd>
+              <dt>Requester</dt><dd><Person user={req.requester} /></dd>
               <dt>Assignee</dt>
               <dd>
                 {canManageAssign && !terminal ? (
@@ -225,7 +239,7 @@ export default function RequestDetailPage() {
                   </select>
                 ) : (
                   <>
-                    {req.assignee?.full_name ?? <span className="muted">Unassigned</span>}
+                    <Person user={req.assignee} />
                     {isAgent && canWork && !terminal && req.assignee?.id !== user?.id && (
                       <button className="btn btn-sm btn-link" disabled={busy} onClick={() => assign(user!.id)}>Assign to me</button>
                     )}
@@ -282,7 +296,7 @@ export default function RequestDetailPage() {
             <h3>Activity</h3>
             <ol className="timeline">
               {activity.map((a) => (
-                <li key={a.id}>
+                <li key={a.id} className={`tl-${a.action.split(".")[0]}`}>
                   <div><strong>{a.actor?.full_name ?? "System"}</strong> {describe(a)}</div>
                   {typeof (a.details as { note?: string }).note === "string" && <div className="small muted">“{(a.details as { note: string }).note}”</div>}
                   <div className="small muted">{formatDateTime(a.created_at)}</div>

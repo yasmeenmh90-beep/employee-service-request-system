@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, PRIORITIES, type SlaPolicy } from "../api/types";
 import { useAuth } from "../auth";
-import { Alert, Spinner } from "../components/ui";
+import { Alert, CategoryBadge, PriorityBadge, Spinner } from "../components/ui";
 import { titleCase } from "../lib/format";
 
 function Row({ p, editable, onSaved }: { p: SlaPolicy; editable: boolean; onSaved: (msg: string) => void }) {
@@ -23,8 +23,8 @@ function Row({ p, editable, onSaved }: { p: SlaPolicy; editable: boolean; onSave
 
   return (
     <tr>
-      <td>{titleCase(p.category)}</td>
-      <td>{titleCase(p.priority)}</td>
+      <td><CategoryBadge category={p.category} /></td>
+      <td><PriorityBadge priority={p.priority} /></td>
       <td className="num">{editable ? <input className="num-input" type="number" min={1} value={resp} onChange={(e) => setResp(Number(e.target.value))} aria-label="Response hours" /> : `${p.response_hours} h`}</td>
       <td className="num">{editable ? <input className="num-input" type="number" min={1} value={res} onChange={(e) => setRes(Number(e.target.value))} aria-label="Resolution hours" /> : `${p.resolution_hours} h`}</td>
       {editable && (
@@ -53,10 +53,12 @@ export default function SlaPage() {
 
   return (
     <div className="stack narrow-wide">
-      <h1>SLA policies</h1>
-      <p className="muted">
+      <div>
+        <h1>SLA policies</h1>
+        <p className="muted">
         Targets in wall-clock hours from when a request is raised. Changes apply to new or re-prioritised requests; existing due dates are kept.
-      </p>
+        </p>
+      </div>
       {msg && <Alert kind="success">{msg}</Alert>}
       <div className="card table-card">
         <table className="table">

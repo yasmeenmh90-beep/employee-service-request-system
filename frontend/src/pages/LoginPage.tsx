@@ -2,14 +2,21 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth";
-import { Alert, Field } from "../components/ui";
+import Icon from "../components/Icon";
+import { Alert, Avatar, Field, ThemeToggle } from "../components/ui";
 
 // Matches backend/app/seed.py — fictional demo accounts only.
 const DEMO = [
-  ["employee@example.com", "Employee"],
-  ["it.agent@example.com", "IT agent"],
-  ["it.manager@example.com", "IT manager"],
-  ["admin@example.com", "Admin"],
+  { id: 8, email: "employee@example.com", name: "Sam Employee", role: "Employee" },
+  { id: 3, email: "it.agent@example.com", name: "Riley IT-Agent", role: "IT agent" },
+  { id: 2, email: "it.manager@example.com", name: "Morgan IT-Manager", role: "IT manager" },
+  { id: 1, email: "admin@example.com", name: "Avery Admin", role: "Admin" },
+] as const;
+
+const FEATURES = [
+  { icon: "inbox", title: "One front door", text: "Raise IT, HR and Facilities requests in one place." },
+  { icon: "timer", title: "SLA-tracked", text: "Every request has an owner and a deadline." },
+  { icon: "shield", title: "Fully audited", text: "An append-only record of every action." },
 ] as const;
 
 export default function LoginPage() {
@@ -35,33 +42,72 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-wrap">
-      <form className="card login-card" onSubmit={submit} noValidate>
-        <h1>
-          <span className="brand-mark" aria-hidden="true">◆</span> Service Desk
-        </h1>
-        <p className="muted">Raise and track IT, HR and Facilities requests.</p>
-        {error && <Alert>{error}</Alert>}
-        <Field label="Work email">
-          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </Field>
-        <Field label="Password">
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </Field>
-        <button className="btn btn-primary btn-block" disabled={busy || !email || !password}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-        <div className="demo">
-          <div className="muted small">Demo accounts (password <code>Password123</code>):</div>
-          <div className="demo-buttons">
-            {DEMO.map(([e, label]) => (
-              <button type="button" key={e} className="btn btn-ghost btn-sm" onClick={() => { setEmail(e); setPassword("Password123"); }}>
-                {label}
-              </button>
-            ))}
-          </div>
+    <div className="login">
+      <section className="login-hero" aria-hidden="true">
+        <div className="brand brand-hero">
+          <span className="logo"><Icon name="logo" size={22} /></span>
+          <div className="brand-name">Service Desk</div>
         </div>
-      </form>
+        <div className="hero-copy">
+          <h2>Every request, owned and on time.</h2>
+          <p>The internal portal for raising, routing and tracking employee service requests.</p>
+          <ul className="hero-features">
+            {FEATURES.map((f) => (
+              <li key={f.title}>
+                <span className="hero-icon"><Icon name={f.icon} size={18} /></span>
+                <div>
+                  <strong>{f.title}</strong>
+                  <span>{f.text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="hero-foot">Arrowstack Full Stack Internship · Project 2</div>
+      </section>
+
+      <section className="login-panel">
+        <div className="login-top"><ThemeToggle /></div>
+        <form className="login-form" onSubmit={submit} noValidate>
+          <div>
+            <h1>Welcome back</h1>
+            <p className="muted">Sign in with your work account to continue.</p>
+          </div>
+          {error && <Alert>{error}</Alert>}
+          <Field label="Work email">
+            <input type="email" autoComplete="username" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </Field>
+          <Field label="Password">
+            <input type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </Field>
+          <button className="btn btn-primary btn-lg btn-block" disabled={busy || !email || !password}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+
+          <div className="demo">
+            <div className="demo-head">
+              <span>Demo accounts</span>
+              <span className="muted small">password <code>Password123</code></span>
+            </div>
+            <div className="demo-grid">
+              {DEMO.map((d) => (
+                <button
+                  type="button"
+                  key={d.email}
+                  className={`demo-card ${email === d.email ? "selected" : ""}`}
+                  onClick={() => {
+                    setEmail(d.email);
+                    setPassword("Password123");
+                  }}
+                >
+                  <Avatar user={{ id: d.id, full_name: d.name }} size="sm" />
+                  <span>{d.role}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </form>
+      </section>
     </div>
   );
 }
