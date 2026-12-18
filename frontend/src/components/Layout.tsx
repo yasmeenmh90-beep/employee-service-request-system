@@ -1,8 +1,20 @@
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import { titleCase } from "../lib/format";
 import Icon from "./Icon";
 import { Avatar, ThemeToggle } from "./ui";
+
+/** Decorative animated background shared by the app shell and the sign-in page. */
+export function Aurora() {
+  return (
+    <div className="aurora" aria-hidden="true">
+      <span className="blob blob-1" />
+      <span className="blob blob-2" />
+      <span className="blob blob-3" />
+      <span className="aurora-grid" />
+    </div>
+  );
+}
 
 export default function Layout() {
   const { user, logout, hasRole } = useAuth();
@@ -11,53 +23,52 @@ export default function Layout() {
   // Request detail pages belong to "Requests"; the create form has its own entry.
   const onRequests = pathname.startsWith("/requests") && pathname !== "/requests/new";
   return (
-    <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="logo" aria-hidden="true"><Icon name="logo" size={20} /></span>
-          <div>
-            <div className="brand-name">Service Desk</div>
-            <div className="brand-sub">IT · HR · Facilities</div>
-          </div>
-        </div>
+    <div className="shell">
+      <Aurora />
+      <header className="topbar">
+        <div className="topbar-inner">
+          <Link to="/" className="brand" aria-label="Service Desk home">
+            <span className="logo" aria-hidden="true"><Icon name="logo" size={18} /></span>
+            <span className="brand-name">Service Desk</span>
+          </Link>
 
-        <nav className="nav" aria-label="Main">
-          <div className="nav-section">Workspace</div>
-          <NavLink to="/" end><Icon name="dashboard" />Dashboard</NavLink>
-          <NavLink to="/requests" className={() => (onRequests ? "active" : "")}><Icon name="inbox" />Requests</NavLink>
-          <NavLink to="/requests/new"><Icon name="plus" />New request</NavLink>
-          <NavLink to="/sla"><Icon name="timer" />SLA policies</NavLink>
-          {hasRole("admin") && (
-            <>
-              <div className="nav-section">Administration</div>
-              <NavLink to="/admin/users"><Icon name="users" />Users</NavLink>
-              <NavLink to="/admin/audit"><Icon name="shield" />Audit log</NavLink>
-            </>
-          )}
-        </nav>
+          <nav className="nav" aria-label="Main">
+            <NavLink to="/" end><Icon name="dashboard" size={16} /><span>Dashboard</span></NavLink>
+            <NavLink to="/requests" className={() => (onRequests ? "active" : "")}><Icon name="inbox" size={16} /><span>Requests</span></NavLink>
+            <NavLink to="/requests/new"><Icon name="plus" size={16} /><span>New request</span></NavLink>
+            <NavLink to="/sla"><Icon name="timer" size={16} /><span>SLA</span></NavLink>
+            {hasRole("admin") && (
+              <>
+                <span className="nav-divider" aria-hidden="true" />
+                <NavLink to="/admin/users"><Icon name="users" size={16} /><span>Users</span></NavLink>
+                <NavLink to="/admin/audit"><Icon name="shield" size={16} /><span>Audit</span></NavLink>
+              </>
+            )}
+          </nav>
 
-        <div className="sidebar-foot">
-          <div className="me">
-            <Avatar user={user} />
-            <div className="me-text">
-              <strong>{user.full_name}</strong>
-              <span className="muted small">
-                {titleCase(user.role)}
-                {user.department ? ` · ${user.department}` : ""}
-              </span>
-            </div>
-          </div>
-          <div className="foot-actions">
+          <div className="top-actions">
             <ThemeToggle />
-            <button className="btn btn-ghost btn-sm signout" onClick={logout}>
-              <Icon name="logout" size={16} /> Sign out
+            <div className="me">
+              <Avatar user={user} size="sm" />
+              <div className="me-text">
+                <strong>{user.full_name}</strong>
+                <span>
+                  {titleCase(user.role)}
+                  {user.department ? ` · ${user.department}` : ""}
+                </span>
+              </div>
+            </div>
+            <button className="btn btn-ghost btn-sm signout" onClick={logout} title="Sign out">
+              <Icon name="logout" size={16} />
+              <span className="signout-label">Sign out</span>
             </button>
           </div>
         </div>
-      </aside>
-      <main className="content">
+      </header>
+      <main className="content" key={pathname}>
         <Outlet />
       </main>
+      <footer className="app-foot">Service Desk · Employee Service Request System</footer>
     </div>
   );
 }

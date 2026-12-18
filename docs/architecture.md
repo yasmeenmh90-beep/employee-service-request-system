@@ -100,7 +100,7 @@ The allowed transitions are computed per user (`workflow.allowed_transitions`) a
 | D8 | **First response = visible staff action** | Any staff action, including assignment | Assignment is invisible to the requester. Found and fixed during validation (see testing §4). |
 | D9 | **VARCHAR + CHECK enums** | Native PostgreSQL ENUM | Easier migrations; also lets the test suite run on SQLite. |
 | D10 | **Tests run on SQLite by default, PostgreSQL in CI** | PostgreSQL only | Zero-setup local runs for a mentor; CI and the evidence run use real PostgreSQL through the real migrations. |
-| D11 | **No UI component or chart library** | MUI, Chart.js | A small bundle (≈ 64 kB gzipped JS), full control over accessible markup, and fewer dependencies to audit. |
+| D11 | **No UI component or chart library** | MUI, Chart.js | A small bundle (≈ 68 kB gzipped JS), full control over accessible markup, and fewer dependencies to audit. The only UI dependencies are two self-hosted variable fonts (Plus Jakarta Sans, JetBrains Mono), bundled so the app works offline. |
 | D12 | **JWT stored in `localStorage`** | httpOnly cookie + CSRF token | Simpler for an internal SPA. The XSS exposure is acknowledged in the roadmap (move to httpOnly cookies). |
 
 ## 6. Observability & operations

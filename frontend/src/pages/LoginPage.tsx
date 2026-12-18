@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
+import { Aurora } from "../components/Layout";
 import { Alert, Avatar, Field, ThemeToggle } from "../components/ui";
 
 // Matches backend/app/seed.py — fictional demo accounts only.
@@ -42,19 +43,27 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login">
-      <section className="login-hero" aria-hidden="true">
-        <div className="brand brand-hero">
-          <span className="logo"><Icon name="logo" size={22} /></span>
-          <div className="brand-name">Service Desk</div>
+    <div className="auth">
+      <Aurora />
+      <header className="auth-top">
+        <div className="brand">
+          <span className="logo" aria-hidden="true"><Icon name="logo" size={18} /></span>
+          <span className="brand-name">Service Desk</span>
         </div>
-        <div className="hero-copy">
-          <h2>Every request, owned and on time.</h2>
-          <p>The internal portal for raising, routing and tracking employee service requests.</p>
-          <ul className="hero-features">
+        <ThemeToggle />
+      </header>
+
+      <main className="auth-main">
+        <section className="auth-intro">
+          <span className="pill-tag"><span className="pulse" aria-hidden="true" />Arrowstack · Full Stack Project 2</span>
+          <h2>
+            Every request, <span className="gradient-text">owned and on time.</span>
+          </h2>
+          <p>The internal portal for raising, routing and tracking employee service requests across IT, HR and Facilities.</p>
+          <ul className="auth-features">
             {FEATURES.map((f) => (
               <li key={f.title}>
-                <span className="hero-icon"><Icon name={f.icon} size={18} /></span>
+                <span className="feature-icon" aria-hidden="true"><Icon name={f.icon} size={18} /></span>
                 <div>
                   <strong>{f.title}</strong>
                   <span>{f.text}</span>
@@ -62,14 +71,10 @@ export default function LoginPage() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="hero-foot">Arrowstack Full Stack Internship · Project 2</div>
-      </section>
+        </section>
 
-      <section className="login-panel">
-        <div className="login-top"><ThemeToggle /></div>
-        <form className="login-form" onSubmit={submit} noValidate>
-          <div>
+        <form className="auth-card glass" onSubmit={submit} noValidate>
+          <div className="auth-card-head">
             <h1>Welcome back</h1>
             <p className="muted">Sign in with your work account to continue.</p>
           </div>
@@ -82,11 +87,12 @@ export default function LoginPage() {
           </Field>
           <button className="btn btn-primary btn-lg btn-block" disabled={busy || !email || !password}>
             {busy ? "Signing in…" : "Sign in"}
+            {!busy && <Icon name="chevron" size={16} />}
           </button>
 
           <div className="demo">
             <div className="demo-head">
-              <span>Demo accounts</span>
+              <span>Try a demo account</span>
               <span className="muted small">password <code>Password123</code></span>
             </div>
             <div className="demo-grid">
@@ -101,13 +107,17 @@ export default function LoginPage() {
                   }}
                 >
                   <Avatar user={{ id: d.id, full_name: d.name }} size="sm" />
-                  <span>{d.role}</span>
+                  <span className="demo-text">
+                    <strong>{d.role}</strong>
+                    <span>{d.name}</span>
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         </form>
-      </section>
+      </main>
+      <footer className="auth-foot">Demo data only · All accounts are fictional</footer>
     </div>
   );
 }

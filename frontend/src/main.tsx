@@ -12,6 +12,8 @@ import RequestDetailPage from "./pages/RequestDetailPage";
 import RequestsPage from "./pages/RequestsPage";
 import SlaPage from "./pages/SlaPage";
 import UsersPage from "./pages/UsersPage";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import type { Role } from "./api/types";
 
