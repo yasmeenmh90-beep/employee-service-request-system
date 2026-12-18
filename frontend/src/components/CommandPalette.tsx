@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../api/client";
 import type { Page, ServiceRequest } from "../api/types";
 import { useAuth } from "../auth";
+import { useFocusTrap } from "../lib/hooks";
 import { currentTheme, setTheme } from "../lib/theme";
 import Icon, { type IconName } from "./Icon";
 import { StatusBadge } from "./ui";
@@ -30,6 +31,8 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
   const [results, setResults] = useState<ServiceRequest[]>([]);
   const [searching, setSearching] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, open);
 
   // Global shortcuts.
   useEffect(() => {
@@ -153,7 +156,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
   let lastGroup = "";
   return (
     <div className="overlay palette-overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="palette glass" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div ref={dialogRef} className="palette glass" role="dialog" aria-modal="true" aria-label="Command palette">
         <div className="palette-input">
           <Icon name="search" size={18} />
           <input

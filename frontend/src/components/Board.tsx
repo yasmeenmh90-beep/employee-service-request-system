@@ -1,8 +1,10 @@
-import { useEffect, useState, type DragEvent, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { ServiceRequest, Status } from "../api/types";
 import { STATUS_LABEL, TRANSITION_LABEL } from "../lib/format";
+import { useFocusTrap } from "../lib/hooks";
 import Icon from "./Icon";
 import { useToast } from "./toast";
 import { Avatar, CategoryBadge, PriorityBadge, SlaBadge } from "./ui";
@@ -16,7 +18,7 @@ const NOTE_REQUIRED: Status[] = ["on_hold", "cancelled"];
  * moves the API allows for that request (`allowed_transitions`) are offered,
  * and the same workflow rules apply as on the detail page.
  */
-export default function Board({ items, onChanged }: { items: ServiceRequest[]; onChanged: () => void }) {
+export default function Board({ items, onChanged, onOpen }: { items: ServiceRequest[]; onChanged: () => void; onOpen: (id: number) => void }) {
   const toast = useToast();
   const [cards, setCards] = useState(items);
   const [dragging, setDragging] = useState<ServiceRequest | null>(null);
@@ -86,7 +88,7 @@ export default function Board({ items, onChanged }: { items: ServiceRequest[]; o
               </header>
               <div className="board-cards">
                 {colCards.map((r) => (
-                  <BoardCard key={r.id} req={r} busy={busy} onMove={move} onDragStart={() => setDragging(r)} onDragEnd={() => { setDragging(null); setOver(null); }} />
+                  <BoardCard key={r.id} req={r} busy={busy} onMove={move} onOpen={onOpen} onDragStart={() => setDragging(r)} onDragEnd={() => { setDragging(null); setOver(null); }} />
                 ))}
                 {colCards.length === 0 && <div className="board-empty">{canDrop ? "Drop here" : "Nothing here"}</div>}
               </div>
@@ -104,16 +106,17 @@ function BoardCard({
   req,
   busy,
   onMove,
+  onOpen,
   onDragStart,
   onDragEnd,
 }: {
   req: ServiceRequest;
   busy: boolean;
   onMove: (r: ServiceRequest, to: Status) => void;
+  onOpen: (id: number) => void;
   onDragStart: () => void;
   onDragEnd: () => void;
 }) {
-  const navigate = useNavigate();
   const movable = req.allowed_transitions.filter((s) => COLUMNS.includes(s));
   return (
     <article
@@ -128,7 +131,7 @@ function BoardCard({
       }}
       onDragEnd={onDragEnd}
       onClick={(e) => {
-        if (!(e.target as HTMLElement).closest("a, select, button")) navigate(`/requests/${req.id}`);
+        if (!(e.target as HTMLElement).closest("a, select, button")) onOpen(req.id);
       }}
     >
       <div className="board-card-top">
@@ -171,6 +174,8 @@ function MoveDialog({
   onConfirm: (note: string | undefined) => void;
 }) {
   const [note, setNote] = useState("");
+  const form = useRef<HTMLFormElement>(null);
+  useFocusTrap(form);
   const required = NOTE_REQUIRED.includes(pending.to);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
@@ -182,25 +187,28 @@ function MoveDialog({
     onConfirm(note.trim() || undefined);
   }
   return (
-    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <form className="dialog glass" role="dialog" aria-modal="true" aria-labelledby="move-title" onSubmit={submit}>
-        <div>
-          <h3 id="move-title">{TRANSITION_LABEL[pending.to]}</h3>
-          <p className="muted small">{pending.req.reference} · {pending.req.title}</p>
-        </div>
-        <textarea
-          rows={3}
-          autoFocus
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={required ? "Reason (required) — visible to the requester" : "Resolution summary for the requester (optional)"}
-          aria-label="Note"
-        />
-        <div className="form-actions">
-          <button type="button" className="btn btn-ghost" onClick={onCancel}>Back</button>
-          <button className="btn btn-primary" disabled={busy || (required && !note.trim())}>Confirm</button>
-        </div>
-      </form>
-    </div>
+    createPortal(
+      <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
+        <form ref={form} className="dialog glass" role="dialog" aria-modal="true" aria-labelledby="move-title" onSubmit={submit}>
+          <div>
+            <h3 id="move-title">{TRANSITION_LABEL[pending.to]}</h3>
+            <p className="muted small">{pending.req.reference} · {pending.req.title}</p>
+          </div>
+          <textarea
+            rows={3}
+            autoFocus
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={required ? "Reason (required) — visible to the requester" : "Resolution summary for the requester (optional)"}
+            aria-label="Note"
+          />
+          <div className="form-actions">
+            <button type="button" className="btn btn-ghost" onClick={onCancel}>Back</button>
+            <button className="btn btn-primary" disabled={busy || (required && !note.trim())}>Confirm</button>
+          </div>
+        </form>
+      </div>,
+      document.body,
+    )
   );
 }

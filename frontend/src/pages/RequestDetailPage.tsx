@@ -6,8 +6,9 @@ import { useAuth } from "../auth";
 import Icon from "../components/Icon";
 import { ProgressStepper, SlaRing } from "../components/requestViz";
 import { useToast } from "../components/toast";
-import { Alert, Avatar, CategoryBadge, Person, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
+import { Alert, Avatar, CategoryBadge, Person, PriorityBadge, SlaBadge, Spinner, StatusBadge, TimeAgo } from "../components/ui";
 import { formatDateTime, STATUS_LABEL, TRANSITION_LABEL, titleCase } from "../lib/format";
+import { usePolling } from "../lib/hooks";
 
 const NOTE_REQUIRED: Status[] = ["on_hold", "cancelled"];
 
@@ -44,6 +45,7 @@ export default function RequestDetailPage() {
   const [note, setNote] = useState("");
   const [comment, setComment] = useState("");
   const [internal, setInternal] = useState(false);
+  const [stale, setStale] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -54,6 +56,7 @@ export default function RequestDetailPage() {
       setReq(r);
       setActivity(a);
       setError(null);
+      setStale(false);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Failed to load request");
     }
@@ -62,6 +65,21 @@ export default function RequestDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Someone else may be working the same request: check every 30s and offer a refresh
+  // rather than replacing the page while a note or comment is being typed.
+  usePolling(
+    () => {
+      if (!req) return;
+      api<ServiceRequestDetail>(`/requests/${id}`)
+        .then((r) => {
+          if (r.version !== req.version || r.comments.length !== req.comments.length) setStale(true);
+        })
+        .catch(() => {});
+    },
+    30_000,
+    !!req && !stale,
+  );
 
   // A message handed over by the previous page (e.g. "SR-000027 created").
   const handoff = (location.state as { flash?: string } | null)?.flash;
@@ -146,6 +164,13 @@ export default function RequestDetailPage() {
         <span className="muted">/</span>
         <span className="muted">{req.reference}</span>
       </div>
+      {stale && (
+        <div className="refresh-banner" role="status">
+          <Icon name="activity" size={16} />
+          <span>This request was updated by someone else.</span>
+          <button type="button" className="btn btn-sm btn-primary" onClick={load}><Icon name="refresh" size={14} /> Refresh</button>
+        </div>
+      )}
       <div className="card detail-head">
         <div className="detail-title">
           <div className="mono muted small">{req.reference}</div>
@@ -211,7 +236,7 @@ export default function RequestDetailPage() {
                   <div className="comment-body">
                     <div className="comment-head">
                       <strong>{c.author.full_name}</strong>
-                      <span className="muted small">{titleCase(c.author.role)} · {formatDateTime(c.created_at)}</span>
+                      <span className="muted small">{titleCase(c.author.role)} · <TimeAgo iso={c.created_at} /></span>
                       {c.is_internal && <span className="badge badge-internal"><Icon name="lock" size={12} /> Internal note</span>}
                     </div>
                     <div className="pre">{c.body}</div>
@@ -317,7 +342,7 @@ export default function RequestDetailPage() {
                 <li key={a.id} className={`tl-${a.action.split(".")[0]}`}>
                   <div><strong>{a.actor?.full_name ?? "System"}</strong> {describe(a)}</div>
                   {typeof (a.details as { note?: string }).note === "string" && <div className="small muted">“{(a.details as { note: string }).note}”</div>}
-                  <div className="small muted">{formatDateTime(a.created_at)}</div>
+                  <div className="small muted"><TimeAgo iso={a.created_at} /></div>
                 </li>
               ))}
             </ol>

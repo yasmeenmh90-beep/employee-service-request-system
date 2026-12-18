@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildQuery } from "../api/client";
 import type { SlaState } from "../api/types";
-import { formatDuration, slaSummary } from "./format";
+import { formatDuration, formatRelative, slaSummary, splitNumber, toCsv } from "./format";
 
 const base: SlaState = {
   response_due_at: "",
@@ -45,5 +45,31 @@ describe("buildQuery", () => {
       "?a=1&s=open&s=closed&t=true",
     );
     expect(buildQuery({})).toBe("");
+  });
+});
+
+describe("formatRelative", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  it("describes recent times in words", () => {
+    expect(formatRelative("2026-12-18T11:59:50Z", now)).toBe("just now");
+    expect(formatRelative("2026-12-18T11:55:00Z", now)).toBe("5 min ago");
+    expect(formatRelative("2026-12-18T09:00:00Z", now)).toBe("3 h ago");
+    expect(formatRelative("2026-12-16T12:00:00Z", now)).toBe("2 d ago");
+    expect(formatRelative("2026-12-18T14:00:00Z", now)).toBe("in 2 h");
+  });
+});
+
+describe("toCsv", () => {
+  it("quotes separators and neutralises formulas", () => {
+    expect(toCsv([["a,b", 'say "hi"', "=SUM(A1)", null, 3]])).toBe('"a,b","say ""hi""",\'=SUM(A1),,3');
+  });
+});
+
+describe("splitNumber", () => {
+  it("keeps affixes and decimals", () => {
+    expect(splitNumber("72.7%")).toEqual({ prefix: "", value: 72.7, decimals: 1, suffix: "%" });
+    expect(splitNumber("3.6 h")).toEqual({ prefix: "", value: 3.6, decimals: 1, suffix: " h" });
+    expect(splitNumber(16)).toEqual({ prefix: "", value: 16, decimals: 0, suffix: "" });
+    expect(splitNumber("—")).toBeNull();
   });
 });

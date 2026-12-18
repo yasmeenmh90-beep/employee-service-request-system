@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Department, Priority, ServiceRequest, Status, UserSummary } from "../api/types";
-import { STATUS_LABEL, slaSummary } from "../lib/format";
+import { formatDateTime, formatRelative, STATUS_LABEL, slaSummary } from "../lib/format";
+import { useNow } from "../lib/hooks";
 import { currentTheme, setTheme, THEME_EVENT, type Theme } from "../lib/theme";
 import Icon, { type IconName } from "./Icon";
 
@@ -165,5 +166,16 @@ export function ThemeToggle() {
     >
       <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
     </button>
+  );
+}
+
+/** Relative time ("5 min ago") that keeps itself current; the exact time is in the tooltip. */
+export function TimeAgo({ iso, className }: { iso: string | null | undefined; className?: string }) {
+  const now = useNow();
+  if (!iso) return <span className={className}>—</span>;
+  return (
+    <time dateTime={iso} title={formatDateTime(iso)} className={className}>
+      {formatRelative(iso, now)}
+    </time>
   );
 }

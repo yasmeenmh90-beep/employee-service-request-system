@@ -1,14 +1,15 @@
-# 2026-12-18T16:08:38Z  vitest + typecheck + production build
+# 2026-12-18T16:52:44Z  vitest + typecheck + production build
 
  RUN  v2.1.9 /home/user/employee-service-request-system/frontend
 
- ✓ src/lib/format.test.ts (6 tests) 3ms
+ ✓ src/lib/requestQuery.test.ts (5 tests) 8ms
+ ✓ src/lib/format.test.ts (9 tests) 5ms
  ✓ src/components/requestViz.test.ts (4 tests) 3ms
 
- Test Files  2 passed (2)
-      Tests  10 passed (10)
-   Start at  16:08:39
-   Duration  216ms (transform 88ms, setup 0ms, collect 116ms, tests 5ms, environment 0ms, prepare 70ms)
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  16:52:45
+   Duration  276ms (transform 152ms, setup 0ms, collect 247ms, tests 16ms, environment 0ms, prepare 127ms)
 
 
 > esr-frontend@1.0.0 build
@@ -16,7 +17,7 @@
 
 vite v5.4.21 building for production...
 transforming...
-✓ 55 modules transformed.
+✓ 59 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                                                        0.74 kB │ gzip:  0.45 kB
@@ -28,6 +29,6 @@ dist/assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2       15.20 kB
 dist/assets/plus-jakarta-sans-latin-ext-wght-normal-DmpS2jIq.woff2    21.73 kB
 dist/assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2        27.35 kB
 dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2           40.40 kB
-dist/assets/index-DAkuv0Vq.css                                        55.37 kB │ gzip: 15.31 kB
-dist/assets/index-CX58QlmO.js                                        233.38 kB │ gzip: 73.16 kB
-✓ built in 737ms
+dist/assets/index-CLNb5kMK.css                                        60.79 kB │ gzip: 16.31 kB
+dist/assets/index-BqB8sZAa.js                                        251.38 kB │ gzip: 78.34 kB
+✓ built in 781ms

@@ -1,4 +1,4 @@
-# 2026-12-18T16:03:53Z  Run 1: Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
+# 2026-12-18T16:48:00Z  Run 1: Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
 ✔ wrong password shows error
 ✔ client-side validation shown
 ✔ created SR-000027 http://localhost:5173/requests/27
@@ -12,10 +12,15 @@
 ✔ audit log populated
 ✔ command palette navigates to Users
 ✔ board moved SR-000018 to In progress
+✔ dashboard tile opened filtered list with 3 chips
+✔ saved view stored, filter chip removed, view re-applied
+✔ CSV export downloaded service-requests-2026-12-18.csv with 16 rows
+✔ preview drawer opened SR-000022 , put it on hold, closed with Esc
+✔ shortcut help opened with ?, "g d" navigated to Dashboard
 ✔ employee redirected away from admin page; Users link hidden: true
 No page/console errors
 
-# 2026-12-18T16:05:24Z  Run 2: Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
+# 2026-12-18T16:49:36Z  Run 2: Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
 ✔ wrong password shows error
 ✔ client-side validation shown
 ✔ created SR-000027 http://localhost:5173/requests/27
@@ -29,10 +34,15 @@ No page/console errors
 ✔ audit log populated
 ✔ command palette navigates to Users
 ✔ board moved SR-000018 to In progress
+✔ dashboard tile opened filtered list with 3 chips
+✔ saved view stored, filter chip removed, view re-applied
+✔ CSV export downloaded service-requests-2026-12-18.csv with 16 rows
+✔ preview drawer opened SR-000022 , put it on hold, closed with Esc
+✔ shortcut help opened with ?, "g d" navigated to Dashboard
 ✔ employee redirected away from admin page; Users link hidden: true
 No page/console errors
 
-# 2026-12-18T16:06:51Z  Run 3: Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
+# 2026-12-18T16:51:14Z  Run 3: Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
 ✔ wrong password shows error
 ✔ client-side validation shown
 ✔ created SR-000027 http://localhost:5173/requests/27
@@ -46,6 +56,11 @@ No page/console errors
 ✔ audit log populated
 ✔ command palette navigates to Users
 ✔ board moved SR-000018 to In progress
+✔ dashboard tile opened filtered list with 3 chips
+✔ saved view stored, filter chip removed, view re-applied
+✔ CSV export downloaded service-requests-2026-12-18.csv with 16 rows
+✔ preview drawer opened SR-000022 , put it on hold, closed with Esc
+✔ shortcut help opened with ?, "g d" navigated to Dashboard
 ✔ employee redirected away from admin page; Users link hidden: true
 No page/console errors
 

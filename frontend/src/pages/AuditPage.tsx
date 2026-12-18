@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { Activity, Page } from "../api/types";
-import { Alert, EmptyState, Pagination, Person, Spinner } from "../components/ui";
+import { Alert, EmptyState, Pagination, Person, Spinner, TimeAgo } from "../components/ui";
 import { formatDateTime } from "../lib/format";
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -78,7 +78,7 @@ export default function AuditPage() {
             <tbody>
               {data.items.map((a) => (
                 <tr key={a.id}>
-                  <td className="small nowrap">{formatDateTime(a.created_at)}</td>
+                  <td className="small nowrap">{formatDateTime(a.created_at)}<div className="muted"><TimeAgo iso={a.created_at} /></div></td>
                   <td>{a.actor ? <Person user={a.actor} /> : <span className="muted small">anonymous</span>}</td>
                   <td className="mono small"><span className={`action-tag action-${a.action.split(".")[0]}`}>{a.action}</span></td>
                   <td className="small">

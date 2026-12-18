@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 import { titleCase } from "../lib/format";
 import CommandPalette, { SHORTCUT_LABEL } from "./CommandPalette";
 import Icon from "./Icon";
+import Shortcuts from "./Shortcuts";
 import { Avatar, ThemeToggle } from "./ui";
 
 /** Decorative animated background shared by the app shell and the sign-in page. */
@@ -22,6 +23,7 @@ export default function Layout() {
   const { user, logout, hasRole } = useAuth();
   const { pathname } = useLocation();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   if (!user) return null;
   // Request detail pages belong to "Requests"; the create form has its own entry.
   const onRequests = pathname.startsWith("/requests") && pathname !== "/requests/new";
@@ -77,7 +79,13 @@ export default function Layout() {
         <Outlet />
       </main>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <footer className="app-foot">Service Desk · Employee Service Request System</footer>
+      <Shortcuts helpOpen={helpOpen} onHelpChange={setHelpOpen} />
+      <footer className="app-foot">
+        <span>Service Desk · Employee Service Request System</span>
+        <button type="button" className="foot-shortcuts" onClick={() => setHelpOpen(true)} aria-keyshortcuts="Shift+Slash">
+          <Icon name="keyboard" size={14} /> Shortcuts <kbd>?</kbd>
+        </button>
+      </footer>
     </div>
   );
 }

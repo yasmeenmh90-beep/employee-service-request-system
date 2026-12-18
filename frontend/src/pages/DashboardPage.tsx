@@ -5,7 +5,23 @@ import type { CountItem, Dashboard } from "../api/types";
 import { useAuth } from "../auth";
 import Icon, { type IconName } from "../components/Icon";
 import { Alert, EmptyState, Person, Spinner } from "../components/ui";
-import { STATUS_LABEL, titleCase } from "../lib/format";
+import { splitNumber, STATUS_LABEL, titleCase } from "../lib/format";
+import { useCountUp } from "../lib/hooks";
+
+const ACTIVE = "status=open&status=in_progress&status=on_hold";
+
+/** Counts a tile's number up from zero while keeping its format ("72.7%", "3.6 h"). */
+function CountUp({ value }: { value: string | number }) {
+  const parts = splitNumber(value);
+  const n = useCountUp(parts?.value ?? 0);
+  if (!parts) return <>{value}</>;
+  return (
+    <>
+      <span aria-hidden="true">{parts.prefix}{n.toFixed(parts.decimals)}{parts.suffix}</span>
+      <span className="sr-only">{value}</span>
+    </>
+  );
+}
 
 function Tile({
   label,
@@ -14,6 +30,7 @@ function Tile({
   icon,
   tone,
   meter,
+  to,
 }: {
   label: string;
   value: string | number;
@@ -21,26 +38,33 @@ function Tile({
   icon: IconName;
   tone?: "critical" | "warning";
   meter?: number | null;
+  to?: string;
 }) {
-  return (
-    <div className={`tile ${tone ? `tile-${tone}` : ""}`}>
+  const body = (
+    <>
       <div className="tile-top">
         <span className="tile-label">{label}</span>
         <span className="tile-icon"><Icon name={icon} size={16} /></span>
       </div>
-      <div className="tile-value">{value}</div>
+      <div className="tile-value"><CountUp value={value} /></div>
       {meter !== undefined && meter !== null && (
         <div className="meter" role="meter" aria-valuenow={meter} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
           <span style={{ width: `${Math.min(100, Math.max(0, meter))}%` }} />
         </div>
       )}
       {sub && <div className="tile-sub">{sub}</div>}
-    </div>
+    </>
+  );
+  const cls = `tile ${tone ? `tile-${tone}` : ""}`;
+  return to ? (
+    <Link to={to} className={`${cls} tile-link`} aria-label={`${label}: ${value}. View requests`}>{body}</Link>
+  ) : (
+    <div className={cls}>{body}</div>
   );
 }
 
 /** Single-series horizontal bars: one hue, values labelled directly, so no legend is needed. */
-function BarList({ title, items, labelFor }: { title: string; items: CountItem[]; labelFor?: (k: string) => string }) {
+function BarList({ title, items, labelFor, linkFor }: { title: string; items: CountItem[]; labelFor?: (k: string) => string; linkFor?: (k: string) => string }) {
   const max = Math.max(1, ...items.map((i) => i.count));
   const total = items.reduce((a, b) => a + b.count, 0);
   return (
@@ -51,12 +75,14 @@ function BarList({ title, items, labelFor }: { title: string; items: CountItem[]
       </div>
       <ul className="barlist">
         {items.map((i) => (
-          <li key={i.key} className="barlist-row" title={`${labelFor ? labelFor(i.key) : i.key}: ${i.count}`}>
-            <span className="barlist-label">{labelFor ? labelFor(i.key) : i.key}</span>
-            <span className="barlist-track">
-              <span className="barlist-bar" style={{ width: `${(i.count / max) * 100}%` }} />
-            </span>
-            <span className="barlist-value">{i.count}</span>
+          <li key={i.key}>
+            <Link className="barlist-row" to={linkFor ? linkFor(i.key) : "/requests"} title={`${labelFor ? labelFor(i.key) : i.key}: ${i.count} — view requests`}>
+              <span className="barlist-label">{labelFor ? labelFor(i.key) : i.key}</span>
+              <span className="barlist-track">
+                <span className="barlist-bar" style={{ width: `${(i.count / max) * 100}%` }} />
+              </span>
+              <span className="barlist-value">{i.count}</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -145,8 +171,8 @@ export default function DashboardPage() {
       </div>
 
       <div className="tiles">
-        <Tile label="Open backlog" icon="activity" value={data.open_backlog} sub={`${data.unassigned} unassigned`} />
-        <Tile label="SLA breached" icon="alert" value={data.breached_open} tone={data.breached_open ? "critical" : undefined} sub="open, past resolution deadline" />
+        <Tile label="Open backlog" icon="activity" value={data.open_backlog} to={`/requests?${ACTIVE}`} sub={`${data.unassigned} unassigned`} />
+        <Tile label="SLA breached" icon="alert" value={data.breached_open} to="/requests?breached=true" tone={data.breached_open ? "critical" : undefined} sub="open, past resolution deadline" />
         <Tile label="At risk" icon="flag" value={data.at_risk_open} tone={data.at_risk_open ? "warning" : undefined} sub="< 25% of SLA window left" />
         <Tile
           label="SLA compliance · 30d"
@@ -168,9 +194,9 @@ export default function DashboardPage() {
       ) : (
         <>
           <div className="grid-3">
-            <BarList title="By status" items={data.by_status} labelFor={(k) => STATUS_LABEL[k as keyof typeof STATUS_LABEL]} />
-            <BarList title="By category" items={data.by_category} labelFor={titleCase} />
-            <BarList title="By priority" items={data.by_priority} labelFor={titleCase} />
+            <BarList title="By status" items={data.by_status} labelFor={(k) => STATUS_LABEL[k as keyof typeof STATUS_LABEL]} linkFor={(k) => `/requests?status=${k}`} />
+            <BarList title="By category" items={data.by_category} labelFor={titleCase} linkFor={(k) => `/requests?category=${k}`} />
+            <BarList title="By priority" items={data.by_priority} labelFor={titleCase} linkFor={(k) => `/requests?priority=${k}`} />
           </div>
           <Trend items={data.created_per_day} />
         </>

@@ -22,7 +22,7 @@ Raw outputs of every run quoted here are in [`docs/evidence/`](evidence). Enviro
 | Backend on SQLite | `pytest --cov=app` | 62 passed, 1 skipped (PostgreSQL-only trigger test) ([log](evidence/backend-tests-sqlite.txt)) |
 | Backend coverage | | **91 %** of 1,092 statements. The main uncovered module is `app/seed.py` (demo data), which is exercised by the smoke test instead. |
 | Lint / format | `ruff check`, `ruff format --check` | clean ([log](evidence/lint-and-migrations.txt)) |
-| Frontend unit tests | `npm test` (Vitest) | 10 passed: SLA badge logic, duration formatting, query building, workflow progress stepper ([log](evidence/frontend-tests-build.txt)) |
+| Frontend unit tests | `npm test` (Vitest) | 18 passed: SLA badge logic, duration and relative-time formatting, CSV escaping, list filter chips / saved-view keys / change detection, workflow progress stepper ([log](evidence/frontend-tests-build.txt)) |
 | Frontend type-check and build | `npm run build` (`tsc` strict + Vite) | clean; 203 kB JS (64 kB gzipped) |
 
 Tests per area (PostgreSQL run): workflow and assignment 17 · auth and users 12 · requests CRUD, visibility and filters 11 · SLA and dashboard 9 · operations and integrity 8 · comments and audit 6.
@@ -31,7 +31,7 @@ How isolation works: every test gets a clean database (SQLite: rows deleted; Pos
 
 ## 3. Browser smoke test (end to end)
 
-`frontend/e2e/smoke.cjs` drives Chromium against the real stack (Vite + FastAPI + seeded PostgreSQL) as four different users. Run three times in a row on a freshly seeded database: **14/14 checks passed each time, with no page errors or unexpected console errors** ([log](evidence/e2e-smoke.txt)).
+`frontend/e2e/smoke.cjs` drives Chromium against the real stack (Vite + FastAPI + seeded PostgreSQL) as four different users. Run three times in a row on a freshly seeded database: **19/19 checks passed each time, with no page errors or unexpected console errors** ([log](evidence/e2e-smoke.txt)).
 
 1. A wrong password shows an error
 2. The new-request form blocks invalid input on the client side
@@ -45,8 +45,15 @@ How isolation works: every test gets a clean database (SQLite: rows deleted; Pos
 10. The audit log is populated
 11. The command palette (Ctrl+K) finds the Users page and navigates to it
 12. On the Kanban board, the admin moves an open request to In progress with the "Move to" menu; a toast confirms it and the card changes column (screenshot 14)
-13. An employee is redirected away from admin pages, and the admin links are hidden
-14. Mobile (iPhone 13 viewport) renders the request detail (screenshot 13)
+13. The "Open backlog" dashboard tile opens the request list filtered to active statuses, shown as removable chips
+14. The admin saves those filters as a view, removes one chip, and re-applies the saved view with one click
+15. "Export CSV" downloads every matching request (all pages); the header and row count are checked against the list total
+16. Clicking a row opens the preview drawer (screenshot 15); the admin puts the request on hold with a note from the drawer, a toast confirms it, and Esc closes the drawer
+17. `?` opens the keyboard-shortcut help (screenshot 16), Esc closes it, and `G` then `D` goes to the dashboard
+18. An employee is redirected away from admin pages, and the admin links are hidden
+19. Mobile (iPhone 13 viewport) renders the request detail (screenshot 13)
+
+Checked separately with a one-off Playwright script (not part of `smoke.cjs`, because it needs the 30-second poll to fire): after another session changes a request, the list and the request page show a "New activity · Refresh" banner, and Refresh loads the change; Tab stays inside the open command palette; the drawer opens from a board card and renders on a phone above the top bar.
 
 ## 4. Defects found during validation and fixed
 

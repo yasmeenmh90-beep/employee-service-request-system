@@ -16,7 +16,7 @@ async function login(page, email) {
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 }, deviceScaleFactor: 2, acceptDownloads: true });
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') if (!/40[19]|422/.test(m.text())) errors.push('console: ' + m.text()); });
@@ -154,6 +154,62 @@ async function login(page, email) {
   await page.waitForSelector(`.toast:has-text("${bref} moved to In progress")`);
   await page.waitForSelector(`.col-in_progress .board-card:has-text("${bref}")`);
   log('board moved', bref, 'to In progress');
+
+  // Dashboard tile is a link to the matching filtered list, shown as removable chips
+  await page.goto(BASE + '/');
+  await page.click('a.tile-link:has-text("Open backlog")');
+  await page.waitForSelector('.chips .chip:has-text("On hold")');
+  log('dashboard tile opened filtered list with', await page.locator('.chips .chip').count(), 'chips');
+
+  // Saved view: save the current filters, change them, re-apply with one click
+  await page.click('button:has-text("Save view")');
+  await page.fill('input[aria-label="View name"]', 'Active backlog');
+  await page.click('.save-view button:has-text("Save")');
+  await page.waitForSelector('.view-pill.active:has-text("Active backlog")');
+  await page.click('button[aria-label="Remove filter On hold"]');
+  await page.waitForSelector('.view-pill:not(.active):has-text("Active backlog")');
+  await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/api/v1/requests?') && r.ok()),
+    page.click('.view-pill button:has-text("Active backlog")'),
+  ]);
+  await page.waitForSelector('.view-pill.active:has-text("Active backlog")');
+  await page.waitForTimeout(200);
+  log('saved view stored, filter chip removed, view re-applied');
+
+  // CSV export of every matching request (not just the visible page)
+  const total = Number((await page.locator('.page-head p.muted').textContent()).match(/\d+/)[0]);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button:has-text("Export CSV")')]);
+  const csv = require('fs').readFileSync(await dl.path(), 'utf8').replace(/^\ufeff/, '');
+  const lines = csv.trim().split('\r\n');
+  if (!lines[0].startsWith('Reference,Title,Category') || lines.length - 1 !== total) throw new Error(`CSV mismatch: ${lines.length - 1} rows vs ${total}`);
+  log('CSV export downloaded', dl.suggestedFilename(), 'with', total, 'rows');
+
+  // Preview drawer: open from a row, act on the request, close with Esc
+  await page.goto(BASE + '/requests?status=open');
+  await page.locator('tbody tr td:nth-child(3)').first().click();
+  await page.waitForSelector('.drawer h2');
+  const dref = (await page.locator('.drawer-head .mono').textContent()).trim();
+  if (!page.url().includes('preview=')) throw new Error('preview param missing');
+  await page.screenshot({ path: `${SHOTS}/15-preview-drawer.png` });
+  await page.click('.drawer-foot button:has-text("Put on hold")');
+  await page.fill('.drawer-note textarea', 'Waiting for the vendor');
+  await page.click('.drawer-note button:has-text("Confirm")');
+  await page.waitForSelector(`.toast:has-text("${dref}: status changed to On hold")`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.drawer', { state: 'detached' });
+  log('preview drawer opened', dref, ', put it on hold, closed with Esc');
+
+  // Keyboard shortcuts: "?" opens help, "g d" jumps to the dashboard
+  await page.locator('h1').click();
+  await page.keyboard.press('Shift+Slash');
+  await page.waitForSelector('.shortcut-help');
+  await page.screenshot({ path: `${SHOTS}/16-shortcuts.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.shortcut-help', { state: 'detached' });
+  await page.keyboard.press('g');
+  await page.keyboard.press('d');
+  await page.waitForSelector('h1:has-text("Dashboard")');
+  log('shortcut help opened with ?, "g d" navigated to Dashboard');
 
   // RBAC in UI: employee cannot open admin pages
   await page.click('button:has-text("Sign out")');
