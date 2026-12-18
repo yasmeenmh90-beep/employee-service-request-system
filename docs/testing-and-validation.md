@@ -22,7 +22,7 @@ Raw outputs of every run quoted here are in [`docs/evidence/`](evidence). Enviro
 | Backend on SQLite | `pytest --cov=app` | 62 passed, 1 skipped (PostgreSQL-only trigger test) ([log](evidence/backend-tests-sqlite.txt)) |
 | Backend coverage | | **91 %** of 1,092 statements. The main uncovered module is `app/seed.py` (demo data), which is exercised by the smoke test instead. |
 | Lint / format | `ruff check`, `ruff format --check` | clean ([log](evidence/lint-and-migrations.txt)) |
-| Frontend unit tests | `npm test` (Vitest) | 6 passed: SLA badge logic, duration formatting, query building ([log](evidence/frontend-tests-build.txt)) |
+| Frontend unit tests | `npm test` (Vitest) | 10 passed: SLA badge logic, duration formatting, query building, workflow progress stepper ([log](evidence/frontend-tests-build.txt)) |
 | Frontend type-check and build | `npm run build` (`tsc` strict + Vite) | clean; 203 kB JS (64 kB gzipped) |
 
 Tests per area (PostgreSQL run): workflow and assignment 17 · auth and users 12 · requests CRUD, visibility and filters 11 · SLA and dashboard 9 · operations and integrity 8 · comments and audit 6.
@@ -31,7 +31,7 @@ How isolation works: every test gets a clean database (SQLite: rows deleted; Pos
 
 ## 3. Browser smoke test (end to end)
 
-`frontend/e2e/smoke.cjs` drives Chromium against the real stack (Vite + FastAPI + seeded PostgreSQL) as four different users. Run three times in a row on a freshly seeded database: **12/12 checks passed each time, with no page errors or unexpected console errors** ([log](evidence/e2e-smoke.txt)).
+`frontend/e2e/smoke.cjs` drives Chromium against the real stack (Vite + FastAPI + seeded PostgreSQL) as four different users. Run three times in a row on a freshly seeded database: **14/14 checks passed each time, with no page errors or unexpected console errors** ([log](evidence/e2e-smoke.txt)).
 
 1. A wrong password shows an error
 2. The new-request form blocks invalid input on the client side
@@ -43,8 +43,10 @@ How isolation works: every test gets a clean database (SQLite: rows deleted; Pos
 8. Two tabs edit the same request: the second edit gets a 409, and the UI reloads and explains the conflict
 9. The admin's user form shows field errors
 10. The audit log is populated
-11. An employee is redirected away from admin pages, and the admin links are hidden
-12. Mobile (iPhone 13 viewport) renders the request detail (screenshot 13)
+11. The command palette (Ctrl+K) finds the Users page and navigates to it
+12. On the Kanban board, the admin moves an open request to In progress with the "Move to" menu; a toast confirms it and the card changes column (screenshot 14)
+13. An employee is redirected away from admin pages, and the admin links are hidden
+14. Mobile (iPhone 13 viewport) renders the request detail (screenshot 13)
 
 ## 4. Defects found during validation and fixed
 

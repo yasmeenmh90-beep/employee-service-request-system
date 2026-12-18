@@ -4,6 +4,8 @@ import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, PRIORITIES, type Activity, type Department, type Priority, type ServiceRequestDetail, type Status, type UserSummary } from "../api/types";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
+import { ProgressStepper, SlaRing } from "../components/requestViz";
+import { useToast } from "../components/toast";
 import { Alert, Avatar, CategoryBadge, Person, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
 import { formatDateTime, STATUS_LABEL, TRANSITION_LABEL, titleCase } from "../lib/format";
 
@@ -35,7 +37,7 @@ export default function RequestDetailPage() {
   const [activity, setActivity] = useState<Activity[]>([]);
   const [staff, setStaff] = useState<UserSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [flash, setFlash] = useState<string | null>((location.state as { flash?: string } | null)?.flash ?? null);
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
 
   const [pending, setPending] = useState<Status | null>(null);
@@ -61,6 +63,12 @@ export default function RequestDetailPage() {
     load();
   }, [load]);
 
+  // A message handed over by the previous page (e.g. "SR-000027 created").
+  const handoff = (location.state as { flash?: string } | null)?.flash;
+  useEffect(() => {
+    if (handoff) toast(handoff);
+  }, [handoff, toast]);
+
   const canWork = !!req && req.allowed_transitions.some((s) => s === "on_hold" || s === "resolved") && user?.role !== "employee";
   const canManageAssign = canWork && (user?.role === "manager" || user?.role === "admin");
 
@@ -76,7 +84,7 @@ export default function RequestDetailPage() {
     setError(null);
     try {
       await fn();
-      setFlash(success);
+      toast(success);
       await load();
       return true;
     } catch (e) {
@@ -159,9 +167,11 @@ export default function RequestDetailPage() {
             </button>
           ))}
         </div>
+        <div className="detail-progress">
+          <ProgressStepper req={req} activity={activity} />
+        </div>
       </div>
 
-      {flash && <Alert kind="success">{flash}</Alert>}
       {error && <Alert>{error}</Alert>}
 
       {pending && (
@@ -272,6 +282,14 @@ export default function RequestDetailPage() {
 
           <section className="card">
             <h3>SLA</h3>
+            <div className="sla-ring-wrap">
+              <SlaRing req={req} />
+              <div className="sla-ring-text">
+                <span className="muted small">Resolution target</span>
+                <strong>{formatDateTime(req.sla.resolution_due_at)}</strong>
+                <SlaBadge req={req} />
+              </div>
+            </div>
             <dl className="dl">
               <dt>Response due</dt>
               <dd>

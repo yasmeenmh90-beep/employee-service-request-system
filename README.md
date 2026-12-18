@@ -21,6 +21,7 @@ An internal portal where employees raise **IT, HR and Facilities** requests. Req
 | **Validation & error handling** | Pydantic schemas reject unknown fields, trim whitespace and enforce lengths. Business rules cover the workflow state machine, required notes and assignee eligibility. Every error uses one envelope: `{"error": {code, message, details, request_id}}`. Optimistic locking returns **409** on concurrent edits. |
 | **Audit-friendly activity records** | Every sign-in (including failed ones), request change, comment, user change and SLA change is written to `activity_logs` with actor, time, IP and a before/after diff. The table is **append-only**: no API endpoint changes it, and a PostgreSQL trigger blocks `UPDATE`/`DELETE`. |
 | **Deployment-ready configuration** | 12-factor environment configuration, multi-stage Dockerfiles (non-root API user), Docker Compose with health checks, migrations on start-up, nginx reverse proxy, JSON logs with request IDs, `/health` and `/ready` probes, a production guard that rejects a weak `JWT_SECRET`, and GitHub Actions CI. |
+| **Web UI** | React + TypeScript, light and dark themes, responsive down to phone width. A **command palette** (`Ctrl/⌘ K`, or `/`) finds requests and pages. Requests have a **table** and a **Kanban board**; cards move by drag-and-drop or a keyboard-friendly "Move to" menu, under the same workflow rules as the API. The request page shows a **progress stepper** and an **SLA ring**. Changes are confirmed with **toast notifications**. |
 | **SLA tracking & dashboards** | Response and resolution targets per category × priority (admin-editable). Each request shows on-track, at-risk, breached or met. Dashboards show backlog, breaches, at-risk count, 30-day compliance %, average response and resolution times, intake trend and team workload. |
 
 ---
@@ -134,8 +135,8 @@ Results from the last run are in [`docs/evidence/`](docs/evidence) and summarise
 | Backend tests on PostgreSQL 16 | **63 passed** |
 | Backend tests on SQLite | 62 passed, 1 skipped (PostgreSQL-only trigger test) |
 | Backend line coverage | **91 %** (`app/seed.py` is not unit-tested) |
-| Frontend unit tests / type-check / build | 6 passed / clean / clean |
-| Browser smoke test (12 checks across 4 roles) | all passed, no console errors |
+| Frontend unit tests / type-check / build | 10 passed / clean / clean |
+| Browser smoke test (14 checks across 4 roles) | all passed, no console errors |
 | Migrations: upgrade → downgrade → upgrade, drift check | clean, no drift |
 
 ---

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, PRIORITIES, type SlaPolicy } from "../api/types";
 import { useAuth } from "../auth";
+import { useToast } from "../components/toast";
 import { Alert, CategoryBadge, PriorityBadge, Spinner } from "../components/ui";
 import { titleCase } from "../lib/format";
 
@@ -40,7 +41,7 @@ function Row({ p, editable, onSaved }: { p: SlaPolicy; editable: boolean; onSave
 export default function SlaPage() {
   const { hasRole } = useAuth();
   const [policies, setPolicies] = useState<SlaPolicy[] | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const toast = useToast();
   const [error, setError] = useState<string | null>(null);
   const editable = hasRole("admin");
 
@@ -59,7 +60,6 @@ export default function SlaPage() {
         Targets in wall-clock hours from when a request is raised. Changes apply to new or re-prioritised requests; existing due dates are kept.
         </p>
       </div>
-      {msg && <Alert kind="success">{msg}</Alert>}
       <div className="card table-card">
         <table className="table">
           <thead>
@@ -67,7 +67,7 @@ export default function SlaPage() {
           </thead>
           <tbody>
             {[...policies].sort((a, b) => order(a) - order(b)).map((p) => (
-              <Row key={`${p.id}-${p.response_hours}-${p.resolution_hours}`} p={p} editable={editable} onSaved={(m) => { setMsg(m); load(); }} />
+              <Row key={`${p.id}-${p.response_hours}-${p.resolution_hours}`} p={p} editable={editable} onSaved={(m) => { toast(m); load(); }} />
             ))}
           </tbody>
         </table>

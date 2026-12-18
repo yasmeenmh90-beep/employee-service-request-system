@@ -3,11 +3,13 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, PRIORITIES, STATUSES, type Page, type ServiceRequest } from "../api/types";
 import { useAuth } from "../auth";
+import Board from "../components/Board";
 import Icon from "../components/Icon";
 import { Alert, CategoryBadge, EmptyState, Pagination, Person, PriorityBadge, SlaBadge, Spinner, StatusBadge } from "../components/ui";
 import { formatDateTime, STATUS_LABEL, titleCase } from "../lib/format";
 
 const PAGE_SIZE = 15;
+const BOARD_SIZE = 100;
 
 export default function RequestsPage() {
   const { user } = useAuth();
@@ -17,9 +19,11 @@ export default function RequestsPage() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState(params.get("q") ?? "");
 
-  const page = Number(params.get("page") ?? 1);
-  const statuses = params.getAll("status");
+  const board = params.get("view") === "board";
+  const page = board ? 1 : Number(params.get("page") ?? 1);
+  const statuses = board ? [] : params.getAll("status");
   const key = params.toString();
+  const [reloads, setReloads] = useState(0);
 
   useEffect(() => {
     setError(null);
@@ -35,12 +39,13 @@ export default function RequestsPage() {
         breached: params.get("breached") === "true",
         sort: params.get("sort") ?? "-created_at",
         page,
-        page_size: PAGE_SIZE,
+        // The board shows everything that matches (the API caps a page at 100).
+        page_size: board ? BOARD_SIZE : PAGE_SIZE,
       },
     })
       .then(setData)
       .catch((e) => setError(e instanceof ApiError ? e.message : "Failed to load requests"));
-  }, [key]);
+  }, [key, reloads]);
 
   function update(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params);
@@ -49,6 +54,7 @@ export default function RequestsPage() {
       else next.set(k, v);
     }
     if (!("page" in changes)) next.delete("page");
+    if ("view" in changes) setData(null); // a different view needs a different page size
     setParams(next);
   }
 
@@ -61,7 +67,17 @@ export default function RequestsPage() {
           <h1>Service requests</h1>
           <p className="muted">{data ? `${data.total} request${data.total === 1 ? "" : "s"} match your view` : "Loading your queue…"}</p>
         </div>
-        <Link className="btn btn-primary" to="/requests/new"><Icon name="plus" size={16} /> New request</Link>
+        <div className="actions">
+          <div className="view-toggle" role="group" aria-label="View">
+            <button type="button" className={board ? "" : "selected"} aria-pressed={!board} onClick={() => update({ view: null })}>
+              <Icon name="inbox" size={15} /> Table
+            </button>
+            <button type="button" className={board ? "selected" : ""} aria-pressed={board} onClick={() => update({ view: "board" })}>
+              <Icon name="dashboard" size={15} /> Board
+            </button>
+          </div>
+          <Link className="btn btn-primary" to="/requests/new"><Icon name="plus" size={16} /> New request</Link>
+        </div>
       </div>
 
       <div className="card filters" role="search">
@@ -72,10 +88,12 @@ export default function RequestsPage() {
           </span>
           <button className="btn">Search</button>
         </form>
-        <select aria-label="Status" value={statuses.length === 1 ? statuses[0] : ""} onChange={(e) => update({ status: e.target.value || null })}>
-          <option value="">{statuses.length > 1 ? "Active (multiple)" : "All statuses"}</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-        </select>
+        {!board && (
+          <select aria-label="Status" value={statuses.length === 1 ? statuses[0] : ""} onChange={(e) => update({ status: e.target.value || null })}>
+            <option value="">{statuses.length > 1 ? "Active (multiple)" : "All statuses"}</option>
+            {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+          </select>
+        )}
         <select aria-label="Category" value={params.get("category") ?? ""} onChange={(e) => update({ category: e.target.value || null })}>
           <option value="">All categories</option>
           {DEPARTMENTS.map((d) => <option key={d} value={d}>{titleCase(d)}</option>)}
@@ -99,13 +117,23 @@ export default function RequestsPage() {
             <label><input type="checkbox" checked={params.get("unassigned") === "true"} onChange={(e) => update({ unassigned: e.target.checked ? "true" : null })} /> Unassigned</label>
           )}
           <label><input type="checkbox" checked={params.get("breached") === "true"} onChange={(e) => update({ breached: e.target.checked ? "true" : null })} /> SLA breached</label>
-          {key && <button className="btn btn-ghost btn-sm" onClick={() => { setSearch(""); setParams(new URLSearchParams()); }}>Clear filters</button>}
+          {[...params.keys()].some((k) => k !== "view") && (
+            <button className="btn btn-ghost btn-sm" onClick={() => { setSearch(""); setParams(board ? new URLSearchParams({ view: "board" }) : new URLSearchParams()); }}>Clear filters</button>
+          )}
         </div>
       </div>
 
       {error && <Alert>{error}</Alert>}
       {!data && !error && <Spinner />}
-      {data && (
+      {data && board && (
+        <>
+          {data.total > data.items.length && (
+            <Alert kind="info">Showing the first {data.items.length} of {data.total} matching requests. Narrow the filters to see the rest on the board.</Alert>
+          )}
+          <Board items={data.items} onChanged={() => setReloads((n) => n + 1)} />
+        </>
+      )}
+      {data && !board && (
         <div className="card table-card">
           {data.items.length === 0 ? (
             <EmptyState icon="search" title="No requests match these filters">Try clearing a filter or searching for something else.</EmptyState>

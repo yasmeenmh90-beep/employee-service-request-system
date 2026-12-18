@@ -8,8 +8,11 @@ export function currentTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+export const THEME_EVENT = "esr-theme";
+
 export function setTheme(t: Theme): void {
   document.documentElement.dataset.theme = t;
+  window.dispatchEvent(new CustomEvent(THEME_EVENT));
   try {
     localStorage.setItem(KEY, t);
   } catch {

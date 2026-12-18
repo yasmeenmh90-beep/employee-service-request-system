@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "../api/client";
 import { DEPARTMENTS, ROLES, type Department, type Page, type Role, type User } from "../api/types";
 import { useAuth } from "../auth";
+import { useToast } from "../components/toast";
 import Icon from "../components/Icon";
 import { Alert, Avatar, Field, Pagination, Spinner } from "../components/ui";
 import { titleCase } from "../lib/format";
@@ -16,6 +17,7 @@ export default function UsersPage() {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const toast = useToast();
 
   const load = () => api<Page<User>>("/users", { query: { page, page_size: 20, q } }).then(setData).catch(() => setData(null));
   useEffect(() => { load(); }, [page]);
@@ -25,7 +27,8 @@ export default function UsersPage() {
     setErrors({});
     try {
       const u = await api<User>("/users", { method: "POST", body: { ...form, department: form.department || null } });
-      setMsg({ kind: "success", text: `Created ${u.email}` });
+      setMsg(null);
+      toast(`Created ${u.email}`);
       setForm(EMPTY);
       load();
     } catch (err) {
@@ -40,7 +43,8 @@ export default function UsersPage() {
   async function update(u: User, body: Partial<Pick<User, "role" | "department" | "is_active">>) {
     try {
       await api(`/users/${u.id}`, { method: "PATCH", body });
-      setMsg({ kind: "success", text: `Updated ${u.email}` });
+      setMsg(null);
+      toast(`Updated ${u.email}`);
       load();
     } catch (err) {
       setMsg({ kind: "error", text: err instanceof ApiError ? err.message : "Update failed" });

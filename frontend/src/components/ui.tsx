@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Department, Priority, ServiceRequest, Status, UserSummary } from "../api/types";
 import { STATUS_LABEL, slaSummary } from "../lib/format";
-import { currentTheme, setTheme, type Theme } from "../lib/theme";
+import { currentTheme, setTheme, THEME_EVENT, type Theme } from "../lib/theme";
 import Icon, { type IconName } from "./Icon";
 
 export { Icon };
@@ -148,6 +148,12 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
 
 export function ThemeToggle() {
   const [theme, setT] = useState<Theme>(() => currentTheme());
+  useEffect(() => {
+    // Stay in sync when the theme is changed elsewhere (e.g. the command palette).
+    const sync = () => setT(currentTheme());
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
+  }, []);
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <button
@@ -155,10 +161,7 @@ export function ThemeToggle() {
       className="btn btn-icon"
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      onClick={() => {
-        setTheme(next);
-        setT(next);
-      }}
+      onClick={() => setTheme(next)}
     >
       <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
     </button>

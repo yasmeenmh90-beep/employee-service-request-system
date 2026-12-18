@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import { titleCase } from "../lib/format";
+import CommandPalette, { SHORTCUT_LABEL } from "./CommandPalette";
 import Icon from "./Icon";
 import { Avatar, ThemeToggle } from "./ui";
 
@@ -19,6 +21,7 @@ export function Aurora() {
 export default function Layout() {
   const { user, logout, hasRole } = useAuth();
   const { pathname } = useLocation();
+  const [paletteOpen, setPaletteOpen] = useState(false);
   if (!user) return null;
   // Request detail pages belong to "Requests"; the create form has its own entry.
   const onRequests = pathname.startsWith("/requests") && pathname !== "/requests/new";
@@ -47,6 +50,11 @@ export default function Layout() {
           </nav>
 
           <div className="top-actions">
+            <button type="button" className="search-trigger" onClick={() => setPaletteOpen(true)} aria-label="Search and commands" aria-keyshortcuts="Meta+K Control+K">
+              <Icon name="search" size={15} />
+              <span className="search-label">Search</span>
+              <kbd>{SHORTCUT_LABEL}</kbd>
+            </button>
             <ThemeToggle />
             <div className="me">
               <Avatar user={user} size="sm" />
@@ -68,6 +76,7 @@ export default function Layout() {
       <main className="content" key={pathname}>
         <Outlet />
       </main>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <footer className="app-foot">Service Desk · Employee Service Request System</footer>
     </div>
   );

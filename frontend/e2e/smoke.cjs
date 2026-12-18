@@ -137,6 +137,24 @@ async function login(page, email) {
   await page.screenshot({ path: `${SHOTS}/12-audit-log.png` });
   log('audit log populated');
 
+  // Command palette (Ctrl+K) navigates
+  await page.keyboard.press('Control+K');
+  await page.waitForSelector('.palette');
+  await page.keyboard.type('users');
+  await page.click('.palette-item:has(strong:text-is("Users"))');
+  await page.waitForSelector('text=Add user');
+  log('command palette navigates to Users');
+
+  // Kanban board: move a card with the keyboard-friendly "Move to" menu
+  await page.goto(BASE + '/requests?view=board');
+  await page.waitForSelector('.col-open .board-card');
+  await page.screenshot({ path: `${SHOTS}/14-board.png` });
+  const bref = (await page.locator('.col-open .board-card .mono').first().textContent()).trim();
+  await page.locator('.col-open .board-card select').first().selectOption('in_progress');
+  await page.waitForSelector(`.toast:has-text("${bref} moved to In progress")`);
+  await page.waitForSelector(`.col-in_progress .board-card:has-text("${bref}")`);
+  log('board moved', bref, 'to In progress');
+
   // RBAC in UI: employee cannot open admin pages
   await page.click('button:has-text("Sign out")');
   await login(page, 'employee@example.com');
