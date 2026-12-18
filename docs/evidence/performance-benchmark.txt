@@ -1,0 +1,8 @@
+# 2026-12-18T13:04:58Z  API latency, 20,026 requests in PostgreSQL 16, uvicorn 2 workers, same host, sequential client
+endpoint                                        p50 ms   p95 ms  n=30
+GET /requests (admin, page 1)                      7.4      9.6
+GET /requests (IT agent, breached filter)         12.4     14.5
+GET /requests (search 'test 1999')                66.8     71.5
+GET /requests (sort by priority)                  27.3     29.1
+GET /dashboard (admin, all 20k)                  144.3    205.3
+GET /dashboard (IT manager)                       64.4    140.1

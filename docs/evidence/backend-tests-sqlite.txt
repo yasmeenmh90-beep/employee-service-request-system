@@ -1,0 +1,38 @@
+# 2026-12-18T13:04:39Z  pytest on SQLite with coverage
+.......................s.......................................          [100%]
+
+---------- coverage: platform linux, python 3.13.18-final-0 ----------
+Name                          Stmts   Miss  Cover
+-------------------------------------------------
+app/__init__.py                   0      0   100%
+app/api/__init__.py               0      0   100%
+app/api/deps.py                  30      1    97%
+app/api/routes/__init__.py        0      0   100%
+app/api/routes/audit.py          25      3    88%
+app/api/routes/auth.py           33      0   100%
+app/api/routes/dashboard.py      11      0   100%
+app/api/routes/requests.py       45      0   100%
+app/api/routes/sla.py            25      1    96%
+app/api/routes/users.py          66     17    74%
+app/core/__init__.py              0      0   100%
+app/core/config.py               32      0   100%
+app/core/errors.py               59      5    92%
+app/core/logging.py              38      0   100%
+app/core/security.py             21      2    90%
+app/db/__init__.py                0      0   100%
+app/db/session.py                18      4    78%
+app/main.py                      29      0   100%
+app/models/__init__.py           97      0   100%
+app/schemas/__init__.py         160      0   100%
+app/seed.py                      57     57     0%
+app/services/__init__.py          0      0   100%
+app/services/access.py           37      1    97%
+app/services/audit.py            14      2    86%
+app/services/dashboard.py        51      0   100%
+app/services/requests.py        187      8    96%
+app/services/sla.py              41      1    98%
+app/services/workflow.py         16      0   100%
+-------------------------------------------------
+TOTAL                          1092    102    91%
+
+62 passed, 1 skipped in 4.13s

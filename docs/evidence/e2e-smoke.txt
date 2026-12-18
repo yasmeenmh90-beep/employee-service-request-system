@@ -1,0 +1,14 @@
+# 2026-12-18T13:09:11Z  Playwright browser smoke test (frontend/e2e/smoke.cjs) on a freshly seeded PostgreSQL database
+✔ wrong password shows error
+✔ client-side validation shown
+✔ created SR-000027 http://localhost:5173/requests/27
+✔ employee commented; no internal-note option visible: true
+✔ agent started, noted, resolved
+✔ internal note hidden from employee: true
+✔ employee closed request
+✔ manager assigned request
+✔ optimistic-lock conflict surfaced to user and reloaded
+✔ admin user form validation
+✔ audit log populated
+✔ employee redirected away from admin page; Users link hidden: true
+No page/console errors

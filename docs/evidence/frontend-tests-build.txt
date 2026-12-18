@@ -1,0 +1,24 @@
+# 2026-12-18T13:04:54Z  vitest + typecheck + production build
+
+ RUN  v2.1.9 /home/user/employee-service-request-system/frontend
+
+ ✓ src/lib/format.test.ts (6 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:04:55
+   Duration  257ms (transform 46ms, setup 0ms, collect 53ms, tests 3ms, environment 0ms, prepare 52ms)
+
+
+> esr-frontend@1.0.0 build
+> tsc -b && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 47 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.48 kB │ gzip:  0.31 kB
+dist/assets/index-BDYjy_wG.css   10.31 kB │ gzip:  2.95 kB
+dist/assets/index-DqiAiVq3.js   203.26 kB │ gzip: 64.13 kB
+✓ built in 754ms

@@ -1,0 +1,23 @@
+# 2026-12-18T13:04:52Z  lint + migration round-trip + drift check
+All checks passed!
+39 files already formatted
+NOTICE:  database "esr_mig" does not exist, skipping
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, initial schema
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, seed default SLA policies; make activity_logs append-only on PostgreSQL
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002 -> 0001, seed default SLA policies; make activity_logs append-only on PostgreSQL
+INFO  [alembic.runtime.migration] Running downgrade 0001 -> , initial schema
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, initial schema
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, seed default SLA policies; make activity_logs append-only on PostgreSQL
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.ddl.postgresql] Detected sequence named 'service_requests_id_seq' as owned by integer column 'service_requests(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'activity_logs_id_seq' as owned by integer column 'activity_logs(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'comments_id_seq' as owned by integer column 'comments(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'sla_policies_id_seq' as owned by integer column 'sla_policies(id)', assuming SERIAL and omitting
+No new upgrade operations detected.
