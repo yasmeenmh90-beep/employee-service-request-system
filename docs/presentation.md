@@ -1,17 +1,20 @@
 # Presentation & Viva Guide
 
-## 1. Slide outline (10 slides, ~10 minutes)
+## 1. Slide outline (13 slides, about 10 minutes)
 
-1. **Title.** Employee Service Request System: one portal for IT, HR and Facilities requests.
-2. **Problem.** Requests scattered across email and chat; no ownership, no SLA evidence, no audit trail.
-3. **Users and success metrics.** Four roles; the primary stakeholder is the department manager. Targets: 6/6 core features, 100 % tests passing on PostgreSQL, ≥ 85 % coverage, p95 < 300 ms at 20k requests.
-4. **Architecture.** React → nginx → FastAPI → PostgreSQL; service layer for rules (diagram from `architecture.md`).
-5. **Live demo** (script below).
-6. **Data model and workflow.** ER diagram and state machine.
-7. **Quality evidence.** 77 tests on PostgreSQL, 91 % coverage, 19-check browser test, migration round-trip, benchmark table.
-8. **Problems I found and fixed.** Especially the first-response metric bug (testing §4, #4).
-9. **Limitations and trade-offs.** Wall-clock SLA, no notifications, `localStorage` JWT.
-10. **Next steps and 10× scaling plan.**
+1. **Title.** Employee Service Request System.
+2. **Problem.** Requests get lost in email and chat; nobody owns them.
+3. **Users and success.** Four roles; the primary stakeholder is the department manager. Targets: no data leaks between roles, p95 under 300 ms at 20,000 requests, at least 85 % coverage.
+4. **Architecture.** React → nginx → FastAPI → PostgreSQL; one access module; database-protected audit log.
+5. **Workflow.** Open → In progress → Resolved → Closed, with on hold, reopen and cancel.
+6. **Employee view.** New request form with the service target.
+7. **Agent view.** Department queue with time left or overdue.
+8. **Manager view.** Backlog, on-time rate and team workload.
+9. **Key decision.** Version check so that nobody overwrites a colleague's change.
+10. **Evidence.** 77 tests on PostgreSQL, 91 % coverage, 19 browser checks, requirement map.
+11. **Performance.** All measured pages under 300 ms (p95) at 20,026 requests.
+12. **Defects found and fixed.** Especially the first-response definition (testing §4, #4).
+13. **Limits and next steps.** Known limits, roadmap and the 10× plan.
 
 ## 2. Demo script (about 6 minutes)
 
@@ -61,4 +64,4 @@ Built a full-stack employee service-request portal (React/TypeScript, FastAPI, P
 > For my Arrowstack full-stack internship I built an internal service desk. Employees raise IT, HR and Facilities requests, which are routed to the right team and tracked against SLA deadlines. Highlights: role-based access, optimistic locking against concurrent edits, an audit log the database itself won't let anyone modify, and role-scoped dashboards. My favourite lesson: every test was green, but a dashboard metric looked wrong, and the fix was in the *definition* of "first response", not the code. #FullStack #FastAPI #React #PostgreSQL
 
 **Interview story (STAR):**
-*Situation:* untracked internal requests. *Task:* build a reviewable, deployment-ready portal in four weeks. *Action:* designed the data model and state machine, put the rules in a tested service layer, added SLA tracking, an audit trail and dashboards, and validated with tests, a browser walkthrough and a benchmark. *Result:* every handbook requirement mapped to evidence, six defects found and fixed during validation, and a project a mentor can run with one command.
+*Situation:* untracked internal requests. *Task:* build a reviewable, deployment-ready portal in four weeks. *Action:* designed the data model and state machine, put the rules in a tested service layer, added SLA tracking, an audit trail and dashboards, and validated with tests, a browser walkthrough and a benchmark. *Result:* every handbook requirement mapped to evidence, eight defects found and fixed during validation, and a project a mentor can run with one command.

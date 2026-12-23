@@ -12,7 +12,6 @@
 | Search | `ILIKE` substring scan. | ~67 ms at 20k requests; grows linearly. | Indexed filters cover most queue views. |
 | Dashboard | Computed on every request; at-risk and averages are calculated in Python over the 30-day window. | ~144 ms (p50) for admin at 20k requests. | Department scoping keeps manager views cheaper. |
 | Audit immutability | Enforced by trigger, but a database superuser could still drop the trigger. | Not tamper-proof against a malicious DBA. | Least-privilege DB role recommended (see roadmap). |
-| Docker | The Compose stack was validated by config check and by running the entrypoint sequence, but the images were not built in the development environment (no Docker daemon). | Small risk of an image-build issue. | CI `docker` job builds and smoke-tests the stack. |
 | Frontend tests | Unit tests cover formatting and SLA logic only; component behaviour is verified by the Playwright smoke script, which is not yet in CI. | UI regressions are caught later. | Smoke script in the repo; runs in about 15 s. |
 | Accessibility | Built with accessible patterns, but no formal WCAG audit or screen-reader test. | Possible gaps for assistive-technology users. | Labels, focus states, text plus icon status, screen-reader table for the chart. |
 

@@ -23,7 +23,7 @@ Raw outputs of every run quoted here are in [`docs/evidence/`](evidence). Enviro
 | Backend coverage | | **91 %** of 1,129 statements. The main uncovered module is `app/seed.py` (demo data), which is exercised by the smoke test instead. |
 | Lint / format | `ruff check`, `ruff format --check` | clean ([log](evidence/lint-and-migrations.txt)) |
 | Frontend unit tests | `npm test` (Vitest) | 18 passed: SLA badge logic, duration and relative-time formatting, CSV escaping, list filter chips / saved-view keys / change detection, workflow progress stepper ([log](evidence/frontend-tests-build.txt)) |
-| Frontend type-check and build | `npm run build` (`tsc` strict + Vite) | clean; 203 kB JS (64 kB gzipped) |
+| Frontend type-check and build | `npm run build` (`tsc` strict + Vite) | clean; 268 kB JS (84 kB gzipped) |
 
 Tests per area (PostgreSQL run): workflow and assignment 17 · auth and users 26 · requests CRUD, visibility and filters 11 · SLA and dashboard 9 · operations and integrity 8 · comments and audit 6.
 
@@ -78,7 +78,7 @@ Validation found real issues. Each fix is now covered by a regression test.
 | `docker-entrypoint.sh` syntax (`sh -n`) | valid |
 | Container start-up sequence run locally against an **empty** PostgreSQL database: `alembic upgrade head` → seed → uvicorn, with `ENVIRONMENT=production`, a random secret and a `postgres://` URL | Both migrations applied; 9 users and 26 requests seeded; `/ready` → `{"status":"ready"}`; admin login returned a token |
 | Production start with the default `JWT_SECRET` | Refused: `RuntimeError: JWT_SECRET must be set …` |
-| `docker compose build` / `up` | **Not executed in the development environment (no Docker daemon available).** The CI workflow's `docker` job builds both images, boots the stack and smoke-tests login through nginx; run `docker compose up --build` locally to confirm. |
+| `docker compose up -d --build` | Built and started on macOS with Docker Desktop on 2026-12-23: database and backend healthy, frontend started. |
 
 ## 6. Performance
 

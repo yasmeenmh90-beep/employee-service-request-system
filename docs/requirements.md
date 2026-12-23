@@ -72,6 +72,17 @@ The **primary stakeholder** is the department manager, because the dashboard and
 | Professionally organised and demo-ready | Consistent structure, screenshots, demo script in `presentation.md` |
 | Intern can explain decisions, trade-offs, limitations | Architecture decision log in `architecture.md`; viva answers in `presentation.md` |
 
+### Delivery checklist (handbook §11)
+
+| Deliverable | Where |
+|---|---|
+| Source files | `backend/`, `frontend/` |
+| Requirements and implementation documents | This file, `architecture.md`, `api.md` |
+| Test and validation evidence | `testing-and-validation.md`, `evidence/`, `screenshots/` |
+| README | `README.md` |
+| Presentation or demo | `presentation.md` (outline, demo script, viva answers) |
+| Version-controlled repository | Git history on GitHub |
+
 ## 8. Edge cases considered
 
 | Edge case | Handling |
