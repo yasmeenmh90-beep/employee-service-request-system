@@ -176,3 +176,7 @@ docker-compose.yml    db + backend + frontend (nginx)
 ## License
 
 Internship portfolio project. All demo data is fictional.
+
+## Author
+
+Built by **Yasmeen Azmat Ali** as Project 2 of the Arrowstack Full Stack Development Internship · [GitHub](https://github.com/yasmeenmh90-beep)
