@@ -1,0 +1,5 @@
+flowchart LR
+  B[Browser<br/>React + TypeScript SPA] -- "HTTPS /api/v1 (JWT bearer)" --> N[nginx<br/>static files + reverse proxy]
+  N --> A[FastAPI app<br/>uvicorn workers]
+  A --> P[(PostgreSQL 16)]
+  A -. JSON logs with request_id .-> L[stdout / log collector]

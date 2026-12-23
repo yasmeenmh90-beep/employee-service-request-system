@@ -1,0 +1,16 @@
+stateDiagram-v2
+  [*] --> open
+  open --> in_progress
+  open --> on_hold: note required
+  open --> resolved
+  open --> cancelled: note required
+  in_progress --> on_hold: note required
+  in_progress --> resolved
+  in_progress --> cancelled: note required
+  on_hold --> in_progress
+  on_hold --> resolved
+  on_hold --> cancelled: note required
+  resolved --> closed: requester confirms (or staff)
+  resolved --> in_progress: reopen
+  closed --> [*]
+  cancelled --> [*]

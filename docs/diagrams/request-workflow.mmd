@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> open: employee raises a request
+    open --> in_progress: agent starts work
+    in_progress --> on_hold: note required
+    on_hold --> in_progress
+    in_progress --> resolved
+    resolved --> closed: employee confirms
+    resolved --> in_progress: reopened
+    closed --> [*]

@@ -2,13 +2,7 @@
 
 ## 1. Overview
 
-```mermaid
-flowchart LR
-  B[Browser<br/>React + TypeScript SPA] -- "HTTPS /api/v1 (JWT bearer)" --> N[nginx<br/>static files + reverse proxy]
-  N --> A[FastAPI app<br/>uvicorn workers]
-  A --> P[(PostgreSQL 16)]
-  A -. JSON logs with request_id .-> L[stdout / log collector]
-```
+<img src="diagrams/system-overview.png" alt="System overview: browser, nginx, FastAPI, PostgreSQL and the log collector" width="900">
 
 | Layer | Technology | Responsibility |
 |---|---|---|
@@ -27,22 +21,7 @@ The backend separates **input → processing → output → reporting**, as the 
 
 ## 2. Data model
 
-```mermaid
-erDiagram
-  users ||--o{ service_requests : "raises (requester_id)"
-  users ||--o{ service_requests : "works (assignee_id)"
-  service_requests ||--o{ comments : has
-  users ||--o{ comments : writes
-  service_requests ||--o{ activity_logs : "audited by"
-  users ||--o{ activity_logs : "actor"
-  sla_policies }o--|| service_requests : "category+priority → due dates"
-
-  users { int id PK; string email UK; string role; string department; bool is_active }
-  service_requests { int id PK; string title; string category; string priority; string status; datetime response_due_at; datetime resolution_due_at; datetime first_response_at; datetime resolved_at; int version }
-  comments { int id PK; int request_id FK; int author_id FK; text body; bool is_internal }
-  activity_logs { int id PK; int actor_id FK; string action; string entity_type; int request_id FK; json details; string ip_address; datetime created_at }
-  sla_policies { int id PK; string category; string priority; int response_hours; int resolution_hours }
-```
+<img src="diagrams/data-model.png" alt="Data model: users, service requests, comments, activity logs and SLA policies" width="900">
 
 Notes:
 - Enumerations are stored as `VARCHAR` with a `CHECK` constraint rather than native PostgreSQL enums, so adding a value is a simple migration.
@@ -52,24 +31,7 @@ Notes:
 
 ## 3. Request lifecycle
 
-```mermaid
-stateDiagram-v2
-  [*] --> open
-  open --> in_progress
-  open --> on_hold: note required
-  open --> resolved
-  open --> cancelled: note required
-  in_progress --> on_hold: note required
-  in_progress --> resolved
-  in_progress --> cancelled: note required
-  on_hold --> in_progress
-  on_hold --> resolved
-  on_hold --> cancelled: note required
-  resolved --> closed: requester confirms (or staff)
-  resolved --> in_progress: reopen
-  closed --> [*]
-  cancelled --> [*]
-```
+<img src="diagrams/request-lifecycle.png" alt="Request lifecycle with every allowed status change" width="650">
 
 The allowed transitions are computed per user (`workflow.allowed_transitions`) and returned with every request, so the UI renders only buttons that will succeed. The API still re-checks them.
 

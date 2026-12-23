@@ -56,24 +56,9 @@ All screenshots are in [`docs/screenshots/`](docs/screenshots).
 
 ## How it works
 
-```mermaid
-flowchart LR
-    B[Browser<br/>React + TypeScript] -->|/api/v1, JWT| N[nginx]
-    N --> A[FastAPI<br/>routes → services]
-    A --> P[(PostgreSQL 16<br/>Alembic migrations)]
-```
+<img src="docs/diagrams/architecture.png" alt="Architecture: the browser calls nginx, nginx calls FastAPI, and FastAPI uses PostgreSQL" width="900">
 
-```mermaid
-stateDiagram-v2
-    [*] --> open: employee raises a request
-    open --> in_progress: agent starts work
-    in_progress --> on_hold: note required
-    on_hold --> in_progress
-    in_progress --> resolved
-    resolved --> closed: employee confirms
-    resolved --> in_progress: reopened
-    closed --> [*]
-```
+<img src="docs/diagrams/request-workflow.png" alt="Request workflow: open, in progress, resolved, closed, with on hold and reopened" width="378">
 
 The diagram shows the usual path. Active requests can also be cancelled with a note. The full rules are in [architecture](docs/architecture.md#3-request-lifecycle).
 

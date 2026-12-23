@@ -1,0 +1,52 @@
+erDiagram
+  users ||--o{ service_requests : "raises (requester_id)"
+  users ||--o{ service_requests : "works (assignee_id)"
+  service_requests ||--o{ comments : has
+  users ||--o{ comments : writes
+  service_requests ||--o{ activity_logs : "audited by"
+  users ||--o{ activity_logs : "actor"
+  sla_policies ||--o{ service_requests : "category+priority → due dates"
+
+  users {
+    int id PK
+    string email UK
+    string role
+    string department
+    bool is_active
+  }
+  service_requests {
+    int id PK
+    string title
+    string category
+    string priority
+    string status
+    datetime response_due_at
+    datetime resolution_due_at
+    datetime first_response_at
+    datetime resolved_at
+    int version
+  }
+  comments {
+    int id PK
+    int request_id FK
+    int author_id FK
+    text body
+    bool is_internal
+  }
+  activity_logs {
+    int id PK
+    int actor_id FK
+    string action
+    string entity_type
+    int request_id FK
+    json details
+    string ip_address
+    datetime created_at
+  }
+  sla_policies {
+    int id PK
+    string category
+    string priority
+    int response_hours
+    int resolution_hours
+  }
