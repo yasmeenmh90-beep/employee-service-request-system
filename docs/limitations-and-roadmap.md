@@ -8,7 +8,7 @@
 | SLA policy changes | Apply to new or re-prioritised requests only; existing due dates are kept. | Retroactive target changes need a re-prioritisation. | Documented in the UI and API. |
 | Notifications | No email, Slack or Teams messages on assignment, reply or breach. | Users must open the portal to see updates. | The dashboard's breached and at-risk tiles and the "SLA breached" filter. |
 | Attachments | No file uploads (screenshots, documents). | Users describe issues in text. | n/a |
-| Auth | Local accounts only (no SSO/LDAP). No refresh tokens (re-login after 60 min). No login rate limiting or lock-out. The JWT is kept in `localStorage` (XSS exposure). | Not ready for an internet-facing deployment as-is. | bcrypt, a short-lived token, a production secret guard, failed logins audited, no user enumeration. |
+| Auth | Local accounts only (no SSO/LDAP). No refresh tokens (re-login after 60 min). The JWT is kept in `localStorage` (XSS exposure). | Not ready for an internet-facing deployment as-is. | bcrypt, a short-lived token, a production secret guard, failed logins audited and limited (5 per account, 50 per address, per 15 minutes), no user enumeration. |
 | Search | `ILIKE` substring scan. | ~67 ms at 20k requests; grows linearly. | Indexed filters cover most queue views. |
 | Dashboard | Computed on every request; at-risk and averages are calculated in Python over the 30-day window. | ~144 ms (p50) for admin at 20k requests. | Department scoping keeps manager views cheaper. |
 | Audit immutability | Enforced by trigger, but a database superuser could still drop the trigger. | Not tamper-proof against a malicious DBA. | Least-privilege DB role recommended (see roadmap). |
@@ -20,7 +20,7 @@
 
 1. **Notifications.** Email or Teams on assignment, public reply, resolution and at-risk, via an outbox table written in the same transaction as the change (no lost messages), drained by a worker.
 2. **SLA pause on hold and business-hours calendars.** Store `paused_seconds` and compute due dates against a calendar per department.
-3. **Auth hardening.** SSO (OIDC), httpOnly secure cookie sessions with CSRF protection, refresh tokens, login rate limiting (e.g. 5 attempts per minute per IP and account).
+3. **Auth hardening.** SSO (OIDC), httpOnly secure cookie sessions with CSRF protection, refresh tokens.
 4. **Attachments.** Upload to object storage (S3-compatible) with size and type validation and virus scanning; store only metadata in PostgreSQL.
 5. **Satisfaction survey on close (CSAT)**, plus request templates per category with dynamic fields (e.g. "asset tag" for IT hardware).
 6. **Playwright tests in CI** against the Compose stack; component tests for the request detail page.
@@ -44,6 +44,6 @@
 - [ ] Secrets from a secret manager (not `.env`); rotate `JWT_SECRET`
 - [ ] Automated backups with tested restores; point-in-time recovery
 - [ ] Data retention policy for audit and closed requests; privacy review of stored personal data
-- [ ] Rate limiting and an account lock-out policy
+- [ ] Rate limiting beyond sign-in (sign-in failures are already limited)
 - [ ] Dependency and image vulnerability scanning in CI (e.g. `pip-audit`, `npm audit`, Trivy)
 - [ ] Monitoring and alerting on `/ready`, error rate and SLA-breach spikes

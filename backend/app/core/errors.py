@@ -47,6 +47,15 @@ class AuthenticationError(AppError):
     code = "unauthorized"
 
 
+class RateLimitedError(AppError):
+    status_code = 429
+    code = "rate_limited"
+
+    def __init__(self, message: str, retry_after: int):
+        super().__init__(message, {"retry_after_seconds": retry_after})
+        self.retry_after = retry_after
+
+
 def error_body(code: str, message: str, details=None, request_id: str | None = None) -> dict:
     return {"error": {"code": code, "message": message, "details": details, "request_id": request_id}}
 
@@ -60,6 +69,8 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(request: Request, exc: AppError):
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+        if isinstance(exc, RateLimitedError):
+            headers = {"Retry-After": str(exc.retry_after)}
         return _envelope(request, exc.status_code, exc.code, exc.message, exc.details, headers)
 
     @app.exception_handler(HTTPException)

@@ -56,6 +56,7 @@ Every error, including 404 for unknown routes and 500s, has the same shape:
 | 409 | `conflict` | Stale `version` (someone else changed the request), duplicate email, terminal request |
 | 409 | `invalid_transition` | Status change not allowed (`details.allowed` lists the valid ones) |
 | 422 | `validation_error` | Schema validation failed (`details` is per field) |
+| 429 | `rate_limited` | Too many failed sign-ins; wait for the `Retry-After` seconds |
 | 500 | `internal_error` | Unexpected; quote `request_id` when reporting |
 
 ## Example session

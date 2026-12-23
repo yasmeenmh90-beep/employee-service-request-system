@@ -26,6 +26,10 @@ def test_production_refuses_default_secret():
 
     with pytest.raises(RuntimeError):
         Settings(environment="production").validate_for_production()
+    with pytest.raises(RuntimeError):  # the placeholder older copies of .env.example shipped with
+        Settings(
+            environment="production", jwt_secret="replace-with-a-random-string-of-at-least-32-characters"
+        ).validate_for_production()
     Settings(environment="production", jwt_secret="x" * 40).validate_for_production()
 
 

@@ -9,7 +9,7 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 from app.db.session import get_db
 from app.models import User
 from app.schemas import LoginRequest, TokenResponse, UserOut
-from app.services import audit
+from app.services import audit, login_throttle
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -19,6 +19,7 @@ _DUMMY_HASH = hash_password("timing-equaliser-1")
 
 def _authenticate(db: Session, email: str, password: str, http: Request) -> TokenResponse:
     user = db.scalar(select(User).where(func.lower(User.email) == email.lower()))
+    login_throttle.check(db, email.lower(), user, audit.client_ip(http))
     ok = verify_password(password, user.password_hash if user else _DUMMY_HASH)
     if not user or not ok or not user.is_active:
         audit.record(

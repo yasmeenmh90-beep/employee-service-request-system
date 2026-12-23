@@ -34,7 +34,7 @@ An internal portal where employees raise **IT, HR and Facilities** requests. Req
 cp .env.example .env
 ```
 
-Edit `.env` and set `POSTGRES_PASSWORD` and `JWT_SECRET`. To generate a secret:
+Edit `.env` and set `POSTGRES_PASSWORD` and `JWT_SECRET` (it is empty on purpose, and the stack will not start without it). To generate a secret:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
@@ -132,8 +132,8 @@ Results from the last run are in [`docs/evidence/`](docs/evidence) and summarise
 
 | Check | Result |
 |---|---|
-| Backend tests on PostgreSQL 16 | **63 passed** |
-| Backend tests on SQLite | 62 passed, 1 skipped (PostgreSQL-only trigger test) |
+| Backend tests on PostgreSQL 16 | **77 passed** |
+| Backend tests on SQLite | 76 passed, 1 skipped (PostgreSQL-only trigger test) |
 | Backend line coverage | **91 %** (`app/seed.py` is not unit-tested) |
 | Frontend unit tests / type-check / build | 18 passed / clean / clean |
 | Browser smoke test (19 checks across 4 roles) | all passed, no console errors |
@@ -154,7 +154,7 @@ backend/
     core/             config, security (bcrypt/JWT), error envelope, JSON logging
     seed.py           demo data
   alembic/versions/   0001 schema · 0002 SLA seed + append-only audit trigger
-  tests/              63 API/service tests
+  tests/              77 API/service tests
 frontend/
   src/api/            typed REST client + types
   src/pages/          Dashboard, Requests, New request, Request detail, SLA, Users, Audit

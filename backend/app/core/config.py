@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
+    # Sign-in throttling: failed attempts allowed inside the window, per account and per IP address.
+    login_window_minutes: int = 15
+    login_max_failures_per_email: int = 5
+    login_max_failures_per_ip: int = 50
+
     # Comma-separated list of allowed browser origins for CORS.
     cors_origins: str = "http://localhost:5173,http://localhost:8080"
 
@@ -40,7 +45,8 @@ class Settings(BaseSettings):
 
     def validate_for_production(self) -> None:
         if self.environment == "production":
-            if self.jwt_secret.startswith("change-me") or len(self.jwt_secret) < 32:
+            placeholder = self.jwt_secret.lower().startswith(("change-me", "replace-with"))
+            if placeholder or len(self.jwt_secret) < 32:
                 raise RuntimeError("JWT_SECRET must be set to a random value of at least 32 characters in production")
 
 

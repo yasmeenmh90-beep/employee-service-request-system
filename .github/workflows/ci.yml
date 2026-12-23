@@ -59,7 +59,7 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env
+      - run: sed "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -hex 32)|" .env.example > .env
       - run: docker compose build
       - name: Boot the stack and smoke-test it
         run: |

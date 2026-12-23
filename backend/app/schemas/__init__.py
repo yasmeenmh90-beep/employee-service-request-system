@@ -20,6 +20,14 @@ class OrmModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+def _not_null(v):
+    """For PATCH bodies: a field may be left out, but not set to null when its column is required.
+    (Pydantic does not validate defaults, so this only runs when the client sent the field.)"""
+    if v is None:
+        raise ValueError("must not be null")
+    return v
+
+
 class Page(BaseModel, Generic[T]):
     items: list[T]
     total: int
@@ -83,10 +91,8 @@ class UserUpdate(InputModel):
     is_active: bool | None = None
     password: str | None = Field(default=None, max_length=128)
 
-    @field_validator("password")
-    @classmethod
-    def _pw(cls, v):
-        return None if v is None else _check_password(v)
+    _required = field_validator("full_name", "role", "is_active", "password")(_not_null)
+    _pw = field_validator("password")(_check_password)
 
 
 # ---------- SLA ----------
@@ -125,6 +131,8 @@ class RequestUpdate(InputModel):
     description: Str | None = Field(default=None, min_length=10, max_length=5000)
     priority: Priority | None = None
     category: Department | None = None
+
+    _required = field_validator("title", "description", "priority", "category")(_not_null)
 
 
 class StatusChange(InputModel):

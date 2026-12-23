@@ -7,7 +7,7 @@ Raw outputs of every run quoted here are in [`docs/evidence/`](evidence). Enviro
 | Handbook requirement | Automated evidence | Manual / browser evidence |
 |---|---|---|
 | Role-based access | `test_visibility_rules`, `test_non_admin_cannot_manage_users`, `test_agent_can_only_take_or_release_own`, `test_employee_cannot_assign`, `test_other_department_staff_cannot_change_status`, `test_assignable_staff_is_department_scoped`, `test_audit_log_endpoint_admin_only_with_filters`, `test_internal_notes_hidden_from_requester` | Smoke test: internal note hidden from employee; employee redirected from `/admin/users`, Users link hidden; screenshots 02, 04, 08, 09 |
-| REST API integration | All 63 tests go through HTTP (FastAPI `TestClient`); `test_filters_search_sort_and_pagination`; `test_oauth2_token_endpoint_for_swagger` | Every UI screen uses the API; smoke test covers create, comment, status, assign, edit, admin |
+| REST API integration | All 77 tests go through HTTP (FastAPI `TestClient`); `test_filters_search_sort_and_pagination`; `test_oauth2_token_endpoint_for_swagger` | Every UI screen uses the API; smoke test covers create, comment, status, assign, edit, admin |
 | Relational DB with migrations | PostgreSQL suite runs on the **real Alembic migrations**; `test_audit_table_is_append_only_in_postgres`; `test_concurrent_update_raises_stale_data` | `lint-and-migrations.txt`: upgrade → downgrade → upgrade, then `alembic check` reports no drift |
 | Validation & error handling | `test_create_validation_errors_use_error_envelope`, `test_unknown_fields_are_rejected`, `test_whitespace_only_title_is_rejected`, `test_user_validation_rules`, `test_sla_policy_update_admin_only_and_validated`, `test_stale_version_is_rejected`, `test_unknown_route_uses_error_envelope`, `test_unhandled_errors_return_500_envelope`, `test_closed_is_terminal` (×4) | Smoke test: client-side validation, wrong-password message, admin form errors, conflict message after a concurrent edit (screenshots 01, 03, 10) |
 | Audit-friendly activity records | `test_full_lifecycle_is_audited_in_order` (action, actor, diff, IP), `test_login_wrong_password_is_401_and_audited`, `test_password_change_is_audited_without_value`, `test_no_endpoint_mutates_audit_records`, PostgreSQL trigger test | Audit-log screen (screenshot 12), per-request activity timeline (screenshot 06) |
@@ -18,14 +18,14 @@ Raw outputs of every run quoted here are in [`docs/evidence/`](evidence). Enviro
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend on **PostgreSQL 16** | `TEST_DATABASE_URL=… pytest` | **63 passed** ([log](evidence/backend-tests-postgres.txt)) |
-| Backend on SQLite | `pytest --cov=app` | 62 passed, 1 skipped (PostgreSQL-only trigger test) ([log](evidence/backend-tests-sqlite.txt)) |
-| Backend coverage | | **91 %** of 1,092 statements. The main uncovered module is `app/seed.py` (demo data), which is exercised by the smoke test instead. |
+| Backend on **PostgreSQL 16** | `TEST_DATABASE_URL=… pytest` | **77 passed** ([log](evidence/backend-tests-postgres.txt)) |
+| Backend on SQLite | `pytest --cov=app` | 76 passed, 1 skipped (PostgreSQL-only trigger test) ([log](evidence/backend-tests-sqlite.txt)) |
+| Backend coverage | | **91 %** of 1,129 statements. The main uncovered module is `app/seed.py` (demo data), which is exercised by the smoke test instead. |
 | Lint / format | `ruff check`, `ruff format --check` | clean ([log](evidence/lint-and-migrations.txt)) |
 | Frontend unit tests | `npm test` (Vitest) | 18 passed: SLA badge logic, duration and relative-time formatting, CSV escaping, list filter chips / saved-view keys / change detection, workflow progress stepper ([log](evidence/frontend-tests-build.txt)) |
 | Frontend type-check and build | `npm run build` (`tsc` strict + Vite) | clean; 203 kB JS (64 kB gzipped) |
 
-Tests per area (PostgreSQL run): workflow and assignment 17 · auth and users 12 · requests CRUD, visibility and filters 11 · SLA and dashboard 9 · operations and integrity 8 · comments and audit 6.
+Tests per area (PostgreSQL run): workflow and assignment 17 · auth and users 26 · requests CRUD, visibility and filters 11 · SLA and dashboard 9 · operations and integrity 8 · comments and audit 6.
 
 How isolation works: every test gets a clean database (SQLite: rows deleted; PostgreSQL: `TRUNCATE … RESTART IDENTITY`, which does not fire the row-level audit trigger), with the 12 default SLA policies reseeded.
 
@@ -67,12 +67,14 @@ Validation found real issues. Each fix is now covered by a regression test.
 | 4 | **Dashboard review** | Average first response (17.1 h) was *higher* than average resolution (14.3 h). Investigation showed that **assignment counted as the SLA first response**, even though the requester cannot see it. Old tickets assigned days later inflated the metric, while tickets picked up silently looked responsive. | Only public comments and status changes by staff count. After reseeding, the metrics are consistent (2.8 h vs 18.8 h). | `test_assignment_alone_is_not_a_first_response` |
 | 5 | Data review | The seed script could produce a resolution before the first response, or a `closed_at` in the future. | Seed timestamps ordered and capped at "now". | n/a (seed data) |
 | 6 | Screenshot review | On mobile, the header wrapped into three tall rows. | Responsive header: brand and user on one row, a scrollable nav below. | Screenshot 13 |
+| 7 | Pre-submission review | Password guessing was unlimited, and the audit log trusted a client-supplied `X-Forwarded-For`. | Failed sign-ins are limited per account and per address, counted from the audit log; nginx overwrites the header. | `test_repeated_failed_logins_are_throttled_per_account`, `test_spoofed_forwarded_header_is_not_trusted` |
+| 8 | Pre-submission review | `null` for a required field in a PATCH gave a 409 or 500. | Rejected with a 422. | `test_null_for_a_required_user_field_is_rejected`, `test_null_for_a_required_request_field_is_rejected` |
 
 ## 5. Deployment validation
 
 | Check | Result |
 |---|---|
-| `docker compose --env-file .env.example config` | valid |
+| `docker compose config` with a generated `JWT_SECRET` | valid; refused while `JWT_SECRET` is empty |
 | `docker-entrypoint.sh` syntax (`sh -n`) | valid |
 | Container start-up sequence run locally against an **empty** PostgreSQL database: `alembic upgrade head` → seed → uvicorn, with `ENVIRONMENT=production`, a random secret and a `postgres://` URL | Both migrations applied; 9 users and 26 requests seeded; `/ready` → `{"status":"ready"}`; admin login returned a token |
 | Production start with the default `JWT_SECRET` | Refused: `RuntimeError: JWT_SECRET must be set …` |

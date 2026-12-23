@@ -9,9 +9,8 @@ from app.models import ActivityLog, User
 def client_ip(request: Request | None) -> str | None:
     if request is None:
         return None
-    forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
-        return forwarded.split(",")[0].strip()[:45]
+    # Never read X-Forwarded-For here: any caller can set it. In Docker, nginx overwrites the header with the
+    # real address and uvicorn (--proxy-headers) puts it in request.client.
     return request.client.host if request.client else None
 
 

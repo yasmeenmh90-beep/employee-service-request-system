@@ -8,7 +8,7 @@
 4. **Architecture.** React → nginx → FastAPI → PostgreSQL; service layer for rules (diagram from `architecture.md`).
 5. **Live demo** (script below).
 6. **Data model and workflow.** ER diagram and state machine.
-7. **Quality evidence.** 63 tests on PostgreSQL, 91 % coverage, 12-step browser test, migration round-trip, benchmark table.
+7. **Quality evidence.** 77 tests on PostgreSQL, 91 % coverage, 19-check browser test, migration round-trip, benchmark table.
 8. **Problems I found and fixed.** Especially the first-response metric bug (testing §4, #4).
 9. **Limitations and trade-offs.** Wall-clock SLA, no notifications, `localStorage` JWT.
 10. **Next steps and 10× scaling plan.**
@@ -38,7 +38,7 @@ Requests were scattered and untracked. Success means every request has an owner,
 Putting every business rule in a service layer, with one access-control module used by both single-object checks and list queries. The UI, the API and the tests all depend on the same rules, which is why the "allowed transitions" returned to the UI always match what the API accepts. A close second is optimistic locking: it prevents two agents silently overwriting each other, without locking rows.
 
 **How did you validate quality?**
-At four levels: 63 API-level tests run against real PostgreSQL through the real migrations (including a database-trigger test and a two-session race test), frontend unit tests and a strict TypeScript build, a 12-step browser test across four roles, and a latency benchmark at 20k rows. I also reviewed the dashboard output for plausibility, which caught a real metric bug that every test had passed.
+At four levels: 77 API-level tests run against real PostgreSQL through the real migrations (including a database-trigger test and a two-session race test), frontend unit tests and a strict TypeScript build, a 19-check browser test across four roles, and a latency benchmark at 20k rows. I also reviewed the dashboard output for plausibility, which caught a real metric bug that every test had passed.
 
 **What edge cases, limitations and risks did you find?**
 Edge cases include ID probing (returns 404), unknown fields, whitespace-only input, illegal transitions, concurrent edits, cross-department assignment, admin self-lock-out, and terminal requests (all listed in `requirements.md` §8). Limitations: wall-clock SLA with no pause on hold, no notifications, no SSO, and a JWT in `localStorage`. All are documented with fixes.
@@ -55,7 +55,7 @@ Diagnosing the dashboard anomaly where average first response was *longer* than 
 ## 4. Portfolio material
 
 **Resume bullet:**
-Built a full-stack employee service-request portal (React/TypeScript, FastAPI, PostgreSQL, Docker) with 4-role access control, an SLA engine and an append-only audit trail. Delivered 63 automated tests on PostgreSQL at 91 % coverage and p95 < 210 ms at 20k requests.
+Built a full-stack employee service-request portal (React/TypeScript, FastAPI, PostgreSQL, Docker) with 4-role access control, an SLA engine and an append-only audit trail. Delivered 77 automated tests on PostgreSQL at 91 % coverage and p95 < 210 ms at 20k requests.
 
 **LinkedIn post (short):**
 > For my Arrowstack full-stack internship I built an internal service desk. Employees raise IT, HR and Facilities requests, which are routed to the right team and tracked against SLA deadlines. Highlights: role-based access, optimistic locking against concurrent edits, an audit log the database itself won't let anyone modify, and role-scoped dashboards. My favourite lesson: every test was green, but a dashboard metric looked wrong, and the fix was in the *definition* of "first response", not the code. #FullStack #FastAPI #React #PostgreSQL
