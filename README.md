@@ -170,8 +170,9 @@ docker-compose.yml    db + backend + frontend (nginx)
 - [API reference](docs/api.md): endpoints, permissions and the error format
 - [Testing & validation](docs/testing-and-validation.md): evidence mapped to the acceptance criteria
 - [Limitations & roadmap](docs/limitations-and-roadmap.md): known gaps, scaling plan, next steps
+- [Slides (PDF)](docs/presentation.pdf): project presentation
 - [Presentation & viva guide](docs/presentation.md): demo script, slide outline, interview answers
-- [Work log](docs/work-log.md): weekly log template
+- [Work log](docs/work-log.md): dated progress
 
 ## License
 
